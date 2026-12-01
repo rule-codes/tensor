@@ -1,0 +1,9 @@
+description: "Move-only, rank-typed n-dimensional tensors with typed-error shape, broadcast, and slice arithmetic for Swift."
+topics:
+  - molecules
+  - tensor
+  - n-dimensional-array
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: molecules
