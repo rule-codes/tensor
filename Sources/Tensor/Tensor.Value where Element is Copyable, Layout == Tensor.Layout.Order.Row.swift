@@ -1,6 +1,5 @@
 public import Buffer
-import Buffer_Linear
-public import Buffer_Linear_Primitive
+public import Buffer_Linear
 public import Cardinal
 import Index
 public import Memory

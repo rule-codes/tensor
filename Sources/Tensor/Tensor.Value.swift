@@ -1,6 +1,5 @@
 public import Buffer
-import Buffer_Linear
-public import Buffer_Linear_Primitive
+public import Buffer_Linear
 public import Memory
 public import Memory_Allocator
 import Memory_Allocator_Protocol
