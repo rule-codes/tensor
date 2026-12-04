@@ -28,7 +28,7 @@ extension `Tensor.Value Tests`.`Tensor Value Tests`.Unit {
         dims[0] = Cardinal(2)
         dims[1] = Cardinal(3)
         let shape = Tensor.Shape<2>(dims)
-        let tensor = try Tensor.Value<Int, 2, Tensor.Layout.Order.Row>(
+        let tensor = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
             shape: shape,
             elements: [1, 2, 3, 4, 5, 6]
         )
@@ -42,7 +42,7 @@ extension `Tensor.Value Tests`.`Tensor Value Tests`.Unit {
         dims[0] = Cardinal(2)
         dims[1] = Cardinal(3)
         let shape = Tensor.Shape<2>(dims)
-        let tensor = try Tensor.Value<Int, 2, Tensor.Layout.Order.Row>(
+        let tensor = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
             shape: shape,
             elements: [10, 20, 30, 40, 50, 60]
         )
@@ -67,7 +67,7 @@ extension `Tensor.Value Tests`.`Tensor Value Tests`.`Edge Case` {
         let shape = Tensor.Shape<2>(dims)
 
         do throws(Tensor.Shape<2>.Error) {
-            _ = try Tensor.Value<Int, 2, Tensor.Layout.Order.Row>(
+            _ = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
                 shape: shape,
                 elements: [1, 2, 3]
             )
@@ -83,7 +83,7 @@ extension `Tensor.Value Tests`.`Tensor Value Tests`.`Edge Case` {
         dims[0] = Cardinal(2)
         dims[1] = Cardinal(3)
         let shape = Tensor.Shape<2>(dims)
-        let tensor = try Tensor.Value<Int, 2, Tensor.Layout.Order.Row>(
+        let tensor = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
             shape: shape,
             elements: [1, 2, 3, 4, 5, 6]
         )

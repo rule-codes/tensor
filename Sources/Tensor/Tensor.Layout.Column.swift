@@ -1,4 +1,4 @@
-extension Tensor.Layout.Order {
+extension Tensor.Layout {
 
     public struct Column: _TensorLayoutProtocol {
 
@@ -7,7 +7,7 @@ extension Tensor.Layout.Order {
     }
 }
 
-extension Tensor.Layout.Order.Column {
+extension Tensor.Layout.Column {
 
     @inlinable
     public static var tag: String { "Column" }

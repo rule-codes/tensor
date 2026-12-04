@@ -13,14 +13,14 @@ public import Tagged
 extension Tensor.Value
 where
     Element: Copyable & Swift::Numeric,
-    Layout == Tensor.Layout.Order.Row,
+    Layout == Tensor.Layout.Row,
     Rank == 2
 {
 
     @inlinable
     public func multiplied(
         by other: borrowing Tensor.Value<Element, 2, Layout>
-    ) throws(Tensor.Broadcast.Error) -> Tensor.Value<Element, 2, Tensor.Layout.Order.Row> {
+    ) throws(Tensor.Broadcast.Error) -> Tensor.Value<Element, 2, Tensor.Layout.Row> {
         let m = self._shape.dims[0]
         let p = self._shape.dims[1]
         let pOther = other._shape.dims[0]
@@ -60,25 +60,25 @@ where
             preconditionFailure("Tensor extent exceeds Int.max")
         }
         let aRowStride: Int
-        do {
+        do throws(Difference.Error) {
             aRowStride = try self._strides.values[0].intValue()
         } catch {
             preconditionFailure("Strides of a constructed tensor are representable as Int: \(error)")
         }
         let aColStride: Int
-        do {
+        do throws(Difference.Error) {
             aColStride = try self._strides.values[1].intValue()
         } catch {
             preconditionFailure("Strides of a constructed tensor are representable as Int: \(error)")
         }
         let bRowStride: Int
-        do {
+        do throws(Difference.Error) {
             bRowStride = try other._strides.values[0].intValue()
         } catch {
             preconditionFailure("Strides of a constructed tensor are representable as Int: \(error)")
         }
         let bColStride: Int
-        do {
+        do throws(Difference.Error) {
             bColStride = try other._strides.values[1].intValue()
         } catch {
             preconditionFailure("Strides of a constructed tensor are representable as Int: \(error)")
@@ -100,10 +100,51 @@ where
             }
         }
 
-        return Tensor.Value<Element, 2, Tensor.Layout.Order.Row>(
+        return Tensor.Value<Element, 2, Tensor.Layout.Row>(
             shape: resultShape,
             strides: Tensor.Strides<2>(rowMajor: resultShape),
             storage: storage
         )
+    }
+
+    @inlinable
+    public func multiplied(
+        by vector: borrowing Tensor.Value<Element, 1, Layout>
+    ) throws(Tensor.Broadcast.Error) -> Tensor.Value<Element, 1, Tensor.Layout.Row> {
+        let m = self.shape.dims[0]
+        let n = self.shape.dims[1]
+        let vectorLength = vector.shape.dims[0]
+
+        if n != vectorLength {
+            throw .incompatibleShapes(axis: .one, lhs: n, rhs: vectorLength)
+        }
+
+        var columnDims = InlineArray<2, Cardinal>(repeating: .zero)
+        columnDims[0] = n
+        columnDims[1] = .one
+        let columnShape = Tensor.Shape<2>(columnDims)
+
+        let xMatrix: Tensor.Value<Element, 2, Tensor.Layout.Row>
+        do throws(Tensor.Reshape.Error) {
+            xMatrix = try vector.reshape(to: columnShape)
+        } catch {
+
+            preconditionFailure(
+                "vector → column-matrix reshape preserves element count by construction"
+            )
+        }
+
+        let productMatrix: Tensor.Value<Element, 2, Tensor.Layout.Row> =
+            try self.multiplied(by: xMatrix)
+
+        var resultDims = InlineArray<1, Cardinal>(repeating: .zero)
+        resultDims[0] = m
+        let resultShape = Tensor.Shape<1>(resultDims)
+        do throws(Tensor.Reshape.Error) {
+            return try productMatrix.reshape(to: resultShape)
+        } catch {
+
+            preconditionFailure("(m, 1) → (m) reshape preserves element count by construction")
+        }
     }
 }

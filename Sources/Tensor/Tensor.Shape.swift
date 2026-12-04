@@ -21,7 +21,7 @@ extension Tensor.Shape {
 
         (0..<Rank).forEach { axis in
             let (product, overflow) = total.multipliedReportingOverflow(
-                by: dims[axis].rawValue
+                by: UInt(bitPattern: Int(bitPattern: dims[axis]))
             )
             precondition(!overflow, "Tensor shape element count overflow")
             total = product

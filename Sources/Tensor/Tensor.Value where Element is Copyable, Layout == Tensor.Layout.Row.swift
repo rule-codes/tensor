@@ -8,7 +8,11 @@ public import Memory_Allocator_Protocol
 public import Storage
 public import Tagged
 
-extension Tensor.Value where Element: Copyable, Layout == Tensor.Layout.Order.Row {
+extension Tensor.Value
+where
+    Element: Copyable,
+    Layout == Tensor.Layout.Row
+{
 
     @inlinable
     public init(

@@ -14,44 +14,15 @@ let package = Package(
         .library(
             name: "Tensor",
             targets: ["Tensor"]
-        ),
-        .library(
-            name: "Tensor Standard Library Integration",
-            targets: ["Tensor Standard Library Integration"]
-        ),
-        .library(
-            name: "Tensor Apple Foundation Integration",
-            targets: ["Tensor Apple Foundation Integration"]
-        ),
-        .library(name: "Tensors Operations", targets: ["Tensors Operations"]),
-        .library(name: "Tensors", targets: ["Tensors"]),
-        .library(name: "Tensors Test Support", targets: ["Tensors Test Support"]),
+        )
     ],
     dependencies: [
-        .package(
-            url: "https://github.com/rule-codes/index",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/cardinal",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/ordinal",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/difference",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/polarity",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/tagged",
-            branch: "main"
-        ),
+        .package(url: "https://github.com/rule-codes/index", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/difference", branch: "main"),
+        .package(url: "https://github.com/rule-codes/polarity", branch: "main"),
+        .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear"]),
         .package(
             url: "https://github.com/rule-codes/storage",
@@ -59,21 +30,9 @@ let package = Package(
             traits: ["Generational", "Memory"]
         ),
         .package(url: "https://github.com/rule-codes/memory", branch: "main"),
-        .package(
-            url: "https://github.com/rule-codes/complex",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/numeric",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/vector",
-            branch: "main"
-        ),
+        .package(url: "https://github.com/rule-codes/numeric", branch: "main"),
     ],
     targets: [
-
         .target(
             name: "Tensor",
             dependencies: [
@@ -89,69 +48,16 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Memory Allocator", package: "memory"),
                 .product(name: "Memory Allocator Protocol", package: "memory"),
+                .product(name: "Numeric", package: "numeric"),
             ]
         ),
-
-        .target(
-            name: "Tensor Standard Library Integration",
-            dependencies: [
-                .target(name: "Tensor")
-            ]
-        ),
-
-        .target(
-            name: "Tensor Apple Foundation Integration",
-            dependencies: [
-                .target(name: "Tensor"),
-                .target(name: "Tensor Standard Library Integration"),
-            ]
-        ),
-
         .testTarget(
             name: "Tensor Tests",
             dependencies: [
-                .target(name: "Tensor")
-            ]
-        ),
-        .target(
-            name: "Tensors Core",
-            dependencies: [
                 .target(name: "Tensor"),
-                .product(name: "Complex", package: "complex"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Numeric", package: "numeric"),
-                .product(name: "Vector", package: "vector"),
-            ]
-        ),
-        .target(
-            name: "Tensors Operations",
-            dependencies: [
-                .target(name: "Tensors Core"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Ordinal", package: "ordinal"),
-            ]
-        ),
-        .target(
-            name: "Tensors",
-            dependencies: [
-                .target(name: "Tensors Core"),
-                .target(name: "Tensors Operations"),
-            ]
-        ),
-        .target(
-            name: "Tensors Test Support",
-            dependencies: [
-                .target(name: "Tensors"),
-                .target(name: "Tensor"),
-            ],
-            path: "Tests/Tensors Support"
-        ),
-        .testTarget(
-            name: "Tensors Tests",
-            dependencies: [
-                .target(name: "Tensors"),
-                .target(name: "Tensors Test Support"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Ordinal", package: "ordinal"),
             ]
         ),
     ],

@@ -1,18 +1,17 @@
 public import Cardinal
 public import Ordinal
-public import Tensors_Core
 
 extension Tensor.Value
 where
-    Element: Copyable & Swift.Numeric,
-    Layout == Tensor.Layout.Order.Row,
+    Element: Copyable & Swift::Numeric,
+    Layout == Tensor.Layout.Row,
     Rank == 3
 {
 
     @inlinable
     public func multiplied(
         batchedBy other: borrowing Tensor.Value<Element, 3, Layout>
-    ) throws(Tensor.Broadcast.Error) -> Tensor.Value<Element, 3, Tensor.Layout.Order.Row> {
+    ) throws(Tensor.Broadcast.Error) -> Tensor.Value<Element, 3, Tensor.Layout.Row> {
         let batchA = self.shape.dims[0]
         let m = self.shape.dims[1]
         let p = self.shape.dims[2]
@@ -78,7 +77,7 @@ where
         }
 
         do throws(Tensor.Shape<3>.Error) {
-            return try Tensor.Value<Element, 3, Tensor.Layout.Order.Row>(
+            return try Tensor.Value<Element, 3, Tensor.Layout.Row>(
                 shape: resultShape,
                 elements: elements
             )

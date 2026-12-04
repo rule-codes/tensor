@@ -48,12 +48,16 @@ extension Tensor.Broadcast {
 
     @inlinable
     public static func position<let Rank: Int>(
-        ofLinearIndex linearIndex: Int,
+        ofLinearIndex linearIndex: Ordinal,
         in shape: Tensor.Shape<Rank>
     ) -> Tensor.Index.Position<Rank> {
-        precondition(linearIndex >= 0)
         var positions = InlineArray<Rank, Ordinal>(repeating: .zero)
-        var remaining = linearIndex
+        var remaining: Int
+        do throws(Ordinal.Error) {
+            remaining = try Int(linearIndex)
+        } catch {
+            preconditionFailure("Tensor linear index exceeds Int.max")
+        }
 
         stride(from: Rank - 1, through: 0, by: -1).forEach { axis in
             let dim: Int

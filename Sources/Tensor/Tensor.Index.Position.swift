@@ -23,9 +23,9 @@ extension Tensor.Index.Position {
         var total = Difference.zero
         (0..<Rank).forEach { k in
             let stride = strides.values[k]
-            let (magnitude, overflow) = positions[k].rawValue.multipliedReportingOverflow(
-                by: stride.magnitude.value.rawValue
-            )
+            let position = UInt(bitPattern: Int(bitPattern: positions[k]))
+            let extent = UInt(bitPattern: Int(bitPattern: stride.magnitude.value))
+            let (magnitude, overflow) = position.multipliedReportingOverflow(by: extent)
             precondition(!overflow, "Tensor linear offset overflow")
             let component =
                 stride.polarity == .negative
