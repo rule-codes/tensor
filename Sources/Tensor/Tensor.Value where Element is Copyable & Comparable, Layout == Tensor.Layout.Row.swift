@@ -1,6 +1,5 @@
 public import Buffer_Linear
 public import Memory
-public import Memory_Allocator
 public import Storage
 
 extension Tensor.Value

@@ -1,8 +1,6 @@
 public import Buffer
 public import Buffer_Linear
 public import Memory
-public import Memory_Allocator
-import Memory_Allocator_Protocol
 public import Storage
 
 extension Tensor.Dynamic {

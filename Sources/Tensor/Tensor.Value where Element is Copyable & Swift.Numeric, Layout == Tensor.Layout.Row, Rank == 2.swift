@@ -4,8 +4,6 @@ public import Cardinal
 public import Difference
 public import Index
 public import Memory
-public import Memory_Allocator
-public import Memory_Allocator_Protocol
 public import Ordinal
 public import Storage
 public import Tagged
@@ -61,25 +59,25 @@ where
         }
         let aRowStride: Int
         do throws(Difference.Error) {
-            aRowStride = try self._strides.values[0].intValue()
+            aRowStride = try Int(self._strides.values[0])
         } catch {
             preconditionFailure("Strides of a constructed tensor are representable as Int: \(error)")
         }
         let aColStride: Int
         do throws(Difference.Error) {
-            aColStride = try self._strides.values[1].intValue()
+            aColStride = try Int(self._strides.values[1])
         } catch {
             preconditionFailure("Strides of a constructed tensor are representable as Int: \(error)")
         }
         let bRowStride: Int
         do throws(Difference.Error) {
-            bRowStride = try other._strides.values[0].intValue()
+            bRowStride = try Int(other._strides.values[0])
         } catch {
             preconditionFailure("Strides of a constructed tensor are representable as Int: \(error)")
         }
         let bColStride: Int
         do throws(Difference.Error) {
-            bColStride = try other._strides.values[1].intValue()
+            bColStride = try Int(other._strides.values[1])
         } catch {
             preconditionFailure("Strides of a constructed tensor are representable as Int: \(error)")
         }

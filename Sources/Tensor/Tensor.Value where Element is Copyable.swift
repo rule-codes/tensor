@@ -4,8 +4,6 @@ public import Cardinal
 public import Difference
 public import Index
 public import Memory
-public import Memory_Allocator
-public import Memory_Allocator_Protocol
 public import Ordinal
 public import Polarity
 public import Storage
@@ -119,13 +117,13 @@ extension Tensor.Value where Element: Copyable {
         }
         let stride0: Int
         do throws(Difference.Error) {
-            stride0 = try _strides.values[0].intValue()
+            stride0 = try Int(_strides.values[0])
         } catch {
             preconditionFailure("Strides of a constructed tensor are representable as Int: \(error)")
         }
         let stride1: Int
         do throws(Difference.Error) {
-            stride1 = try _strides.values[1].intValue()
+            stride1 = try Int(_strides.values[1])
         } catch {
             preconditionFailure("Strides of a constructed tensor are representable as Int: \(error)")
         }
