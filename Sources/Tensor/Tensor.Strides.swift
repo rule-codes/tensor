@@ -25,7 +25,7 @@ extension Tensor.Strides {
         }
         var running: UInt = 1
 
-        stride(from: Rank - 1, through: 0, by: -1).forEach { k in
+        for k in stride(from: Rank - 1, through: 0, by: -1) {
             values[k] = .positive(Difference.Magnitude(Cardinal(running)))
 
             running = running &* UInt(bitPattern: Int(bitPattern: shape.dims[k]))
@@ -41,7 +41,7 @@ extension Tensor.Strides {
             return
         }
         var running: UInt = 1
-        (0..<Rank).forEach { k in
+        for k in 0..<Rank {
             values[k] = .positive(Difference.Magnitude(Cardinal(running)))
 
             running = running &* UInt(bitPattern: Int(bitPattern: shape.dims[k]))

@@ -19,7 +19,7 @@ extension Tensor.Shape {
     public var count: Cardinal {
         var total: UInt = 1
 
-        (0..<Rank).forEach { axis in
+        for axis in 0..<Rank {
             let (product, overflow) = total.multipliedReportingOverflow(
                 by: UInt(bitPattern: Int(bitPattern: dims[axis]))
             )

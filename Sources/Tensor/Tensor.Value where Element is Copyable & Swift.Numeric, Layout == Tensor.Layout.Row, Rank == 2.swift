@@ -82,10 +82,10 @@ where
             preconditionFailure("Strides of a constructed tensor are representable as Int: \(error)")
         }
 
-        (0..<mInt).forEach { i in
-            (0..<nInt).forEach { k in
+        for i in 0..<mInt {
+            for k in 0..<nInt {
                 var accumulator = Element.zero
-                (0..<pInt).forEach { j in
+                for j in 0..<pInt {
 
                     let aOffset = i * aRowStride + j * aColStride
                     let bOffset = j * bRowStride + k * bColStride

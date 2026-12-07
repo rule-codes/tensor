@@ -35,7 +35,7 @@ where
         } catch {
             preconditionFailure("Tensor extent exceeds Int.max")
         }
-        (0..<n).forEach { i in
+        for i in 0..<n {
             let position = Tensor.Broadcast.position(ofLinearIndex: Ordinal(UInt(i)), in: aligned)
             let lhsOffset = position.linearize(strides: lhsStrides)
             let rhsOffset = position.linearize(strides: rhsStrides)
@@ -71,7 +71,7 @@ where
         } catch {
             preconditionFailure("Tensor extent exceeds Int.max")
         }
-        (0..<n).forEach { i in
+        for i in 0..<n {
             let position = Tensor.Broadcast.position(ofLinearIndex: Ordinal(UInt(i)), in: aligned)
             let lhsOffset = position.linearize(strides: lhsStrides)
             let rhsOffset = position.linearize(strides: rhsStrides)

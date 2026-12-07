@@ -41,11 +41,11 @@ where
         let pInt = Int(bitPattern: p)
         let nInt = Int(bitPattern: n)
 
-        (0..<bInt).forEach { b in
-            (0..<mInt).forEach { i in
-                (0..<nInt).forEach { k in
+        for b in 0..<bInt {
+            for i in 0..<mInt {
+                for k in 0..<nInt {
                     var accumulator = Element.zero
-                    (0..<pInt).forEach { j in
+                    for j in 0..<pInt {
 
                         var aPositions = InlineArray<3, Ordinal>(repeating: Ordinal(0))
                         aPositions[0] = Ordinal(UInt(bitPattern: b))

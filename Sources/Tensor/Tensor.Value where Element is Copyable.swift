@@ -63,7 +63,7 @@ extension Tensor.Value where Element: Copyable {
         } catch {
             preconditionFailure("Tensor extent exceeds Int.max")
         }
-        (0..<n).forEach { i in
+        for i in 0..<n {
             let position = Tensor.Broadcast.position(ofLinearIndex: Ordinal(UInt(i)), in: self._shape)
             let offset = position.linearize(strides: self._strides)
             precondition(offset.polarity != .negative, "Tensor linear offset must be nonnegative")
@@ -127,8 +127,8 @@ extension Tensor.Value where Element: Copyable {
         } catch {
             preconditionFailure("Strides of a constructed tensor are representable as Int: \(error)")
         }
-        (0..<rows).forEach { newI in
-            (0..<cols).forEach { newJ in
+        for newI in 0..<rows {
+            for newJ in 0..<cols {
 
                 let srcOffset = newJ * stride0 + newI * stride1
                 precondition(srcOffset >= 0)

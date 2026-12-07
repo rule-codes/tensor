@@ -59,7 +59,7 @@ extension Tensor.Broadcast {
             preconditionFailure("Tensor linear index exceeds Int.max")
         }
 
-        stride(from: Rank - 1, through: 0, by: -1).forEach { axis in
+        for axis in stride(from: Rank - 1, through: 0, by: -1) {
             let dim: Int
             do throws(Cardinal.Error) {
                 dim = try Int(shape.dims[axis])
@@ -82,7 +82,7 @@ extension Tensor.Broadcast {
     ) -> Tensor.Strides<Rank> {
         var strides = Tensor.Strides<Rank>(rowMajor: shape)
 
-        (0..<Rank).forEach { axis in
+        for axis in 0..<Rank {
             if shape.dims[axis] == .one && aligned.dims[axis] != .one {
                 strides.values[axis] = .zero
             }

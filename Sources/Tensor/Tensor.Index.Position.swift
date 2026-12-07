@@ -21,7 +21,7 @@ extension Tensor.Index.Position {
     @inlinable
     public func linearize(strides: Tensor.Strides<Rank>) -> Difference {
         var total = Difference.zero
-        (0..<Rank).forEach { k in
+        for k in 0..<Rank {
             let stride = strides.values[k]
             let position = UInt(bitPattern: Int(bitPattern: positions[k]))
             let extent = UInt(bitPattern: Int(bitPattern: stride.magnitude.value))
