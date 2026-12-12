@@ -1,4 +1,7 @@
+public import Buffer_Linear
+public import Memory
 public import Numeric
+public import Storage
 
 extension Tensor.Value
 where
@@ -8,12 +11,10 @@ where
 
     @inlinable
     public func norm(p: Element) -> Element {
-        let raised: Tensor.Value<Element, Rank, Tensor.Layout.Row> =
-            self.map { (x: Element) -> Element in
-                let absolute = x.magnitude
-                return Element._pow(absolute, p)
-            }
-        let total: Element = raised.sum()
+        var total = Element.zero
+        self._storage.forEach { element in
+            total += Element._pow(element.magnitude, p)
+        }
         return Element._pow(total, 1 / p)
     }
 

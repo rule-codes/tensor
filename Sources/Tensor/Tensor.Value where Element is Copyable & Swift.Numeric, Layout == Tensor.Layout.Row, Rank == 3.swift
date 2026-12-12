@@ -1,5 +1,10 @@
+public import Buffer
+public import Buffer_Linear
 public import Cardinal
+public import Memory
 public import Ordinal
+public import Storage
+public import Tagged
 
 extension Tensor.Value
 where
@@ -31,10 +36,12 @@ where
         resultDims[1] = m
         resultDims[2] = n
         let resultShape = Tensor.Shape<3>(resultDims)
-        let totalOutput = Int(bitPattern: resultShape.count)
 
-        var elements: [Element] = []
-        elements.reserveCapacity(totalOutput)
+        var storage = Buffer<
+            Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Element>
+        >.Linear(
+            minimumCapacity: Tagged<Element, Cardinal>(_unchecked: resultShape.count)
+        )
 
         let bInt = Int(bitPattern: batchA)
         let mInt = Int(bitPattern: m)
@@ -71,19 +78,15 @@ where
                         }
                         accumulator += aValue * bValue
                     }
-                    elements.append(accumulator)
+                    storage.append(accumulator)
                 }
             }
         }
 
-        do throws(Tensor.Shape<3>.Error) {
-            return try Tensor.Value<Element, 3, Tensor.Layout.Row>(
-                shape: resultShape,
-                elements: elements
-            )
-        } catch {
-
-            preconditionFailure("batched matmul element count matches result shape by construction")
-        }
+        return Tensor.Value<Element, 3, Tensor.Layout.Row>(
+            shape: resultShape,
+            strides: Tensor.Strides<3>(rowMajor: resultShape),
+            storage: storage
+        )
     }
 }

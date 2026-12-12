@@ -117,32 +117,56 @@ where
             throw .incompatibleShapes(axis: .one, lhs: n, rhs: vectorLength)
         }
 
-        var columnDims = InlineArray<2, Cardinal>(repeating: .zero)
-        columnDims[0] = n
-        columnDims[1] = .one
-        let columnShape = Tensor.Shape<2>(columnDims)
-
-        let xMatrix: Tensor.Value<Element, 2, Tensor.Layout.Row>
-        do throws(Tensor.Reshape.Error) {
-            xMatrix = try vector.reshape(to: columnShape)
-        } catch {
-
-            preconditionFailure(
-                "vector → column-matrix reshape preserves element count by construction"
-            )
-        }
-
-        let productMatrix: Tensor.Value<Element, 2, Tensor.Layout.Row> =
-            try self.multiplied(by: xMatrix)
-
         var resultDims = InlineArray<1, Cardinal>(repeating: .zero)
         resultDims[0] = m
         let resultShape = Tensor.Shape<1>(resultDims)
-        do throws(Tensor.Reshape.Error) {
-            return try productMatrix.reshape(to: resultShape)
-        } catch {
 
-            preconditionFailure("(m, 1) → (m) reshape preserves element count by construction")
+        var storage = Buffer<
+            Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Element>
+        >.Linear(
+            minimumCapacity: Tagged<Element, Cardinal>(_unchecked: m)
+        )
+
+        let mInt: Int
+        do throws(Cardinal.Error) {
+            mInt = try Int(m)
+        } catch {
+            preconditionFailure("Tensor extent exceeds Int.max")
         }
+        let nInt: Int
+        do throws(Cardinal.Error) {
+            nInt = try Int(n)
+        } catch {
+            preconditionFailure("Tensor extent exceeds Int.max")
+        }
+        let aRowStride: Int
+        let aColStride: Int
+        let xStride: Int
+        do throws(Difference.Error) {
+            aRowStride = try Int(self._strides.values[0])
+            aColStride = try Int(self._strides.values[1])
+            xStride = try Int(vector._strides.values[0])
+        } catch {
+            preconditionFailure("Strides of a constructed tensor are representable as Int: \(error)")
+        }
+
+        for i in 0..<mInt {
+            var accumulator = Element.zero
+            for j in 0..<nInt {
+                let aOffset = i * aRowStride + j * aColStride
+                let xOffset = j * xStride
+                precondition(aOffset >= 0 && xOffset >= 0)
+                let aIdx = Index<Element>(_unchecked: Ordinal(UInt(aOffset)))
+                let xIdx = Index<Element>(_unchecked: Ordinal(UInt(xOffset)))
+                accumulator += self._storage[aIdx] * vector._storage[xIdx]
+            }
+            storage.append(accumulator)
+        }
+
+        return Tensor.Value<Element, 1, Tensor.Layout.Row>(
+            shape: resultShape,
+            strides: Tensor.Strides<1>(rowMajor: resultShape),
+            storage: storage
+        )
     }
 }

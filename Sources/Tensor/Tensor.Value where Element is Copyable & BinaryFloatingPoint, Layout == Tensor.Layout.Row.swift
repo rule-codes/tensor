@@ -1,4 +1,7 @@
+public import Buffer_Linear
 public import Cardinal
+public import Memory
+public import Storage
 
 extension Tensor.Value
 where
@@ -19,12 +22,11 @@ where
     public func variance() -> Element {
         precondition(self.shape.count != .zero, "variance() of an empty tensor is undefined")
         let m: Element = self.mean()
-        let squaredDeviations: Tensor.Value<Element, Rank, Tensor.Layout.Row> =
-            self.map { (x: Element) -> Element in
-                let deviation = x - m
-                return deviation * deviation
-            }
-        let total: Element = squaredDeviations.sum()
+        var total = Element.zero
+        self._storage.forEach { element in
+            let deviation = element - m
+            total += deviation * deviation
+        }
         let count = Element(Int(bitPattern: self.shape.count))
         return total / count
     }

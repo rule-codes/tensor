@@ -23,7 +23,12 @@ extension Tensor {
                     Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Element>
                 >.Linear
         ) {
+            var rank = 0
+            for _ in repeat (each Axis).size {
+                rank += 1
+            }
             var dims: [Cardinal] = []
+            dims.reserveCapacity(rank)
             for axisSize in repeat (each Axis).size {
                 precondition(axisSize >= 0)
                 dims.append(Cardinal(UInt(axisSize)))
