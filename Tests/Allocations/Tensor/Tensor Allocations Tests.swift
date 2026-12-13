@@ -16,11 +16,19 @@
     }
 
     extension Allocations {
-        typealias Row = Tensor.Layout.Row
-        typealias Elements = Buffer<Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Double>>.Linear
-
         static func shape<let Rank: Int>(_ dims: InlineArray<Rank, Cardinal>) -> Tensor.Shape<Rank> {
             Tensor.Shape<Rank>(dims)
+        }
+
+        static func value<let Rank: Int>(
+            _ shape: Tensor.Shape<Rank>,
+            _ elements: [Double]
+        ) -> Tensor.Value<Double, Rank, Tensor.Layout.Row> {
+            do throws(Tensor.Shape<Rank>.Error) {
+                return try Tensor.Value(shape: shape, elements: elements)
+            } catch {
+                preconditionFailure("\(error)")
+            }
         }
 
         // SAFETY: made once and never mutated; the suite runs serialized.
@@ -36,25 +44,13 @@
         // SAFETY: made once and never mutated; the suite runs serialized.
         nonisolated(unsafe) static let corner: Tensor.Index.Position<2> = Tensor.Index.Position<2>([1, 1])
         // SAFETY: made once and never mutated; the suite runs serialized.
-        nonisolated(unsafe) static let vector: Tensor.Value<Double, 1, Row> = try! Tensor.Value(
-            shape: Self.vectorShape,
-            elements: [1, 2, 3]
-        )
+        nonisolated(unsafe) static let vector: Tensor.Value<Double, 1, Tensor.Layout.Row> = Self.value(Self.vectorShape, [1, 2, 3])
         // SAFETY: made once and never mutated; the suite runs serialized.
-        nonisolated(unsafe) static let pair: Tensor.Value<Double, 1, Row> = try! Tensor.Value(
-            shape: Self.shape([2]),
-            elements: [1, 2]
-        )
+        nonisolated(unsafe) static let pair: Tensor.Value<Double, 1, Tensor.Layout.Row> = Self.value(Self.shape([2]), [1, 2])
         // SAFETY: made once and never mutated; the suite runs serialized.
-        nonisolated(unsafe) static let matrix: Tensor.Value<Double, 2, Row> = try! Tensor.Value(
-            shape: Self.matrixShape,
-            elements: [1, 2, 3, 4]
-        )
+        nonisolated(unsafe) static let matrix: Tensor.Value<Double, 2, Tensor.Layout.Row> = Self.value(Self.matrixShape, [1, 2, 3, 4])
         // SAFETY: made once and never mutated; the suite runs serialized.
-        nonisolated(unsafe) static let batch: Tensor.Value<Double, 3, Row> = try! Tensor.Value(
-            shape: Self.batchShape,
-            elements: [1, 2, 3, 4]
-        )
+        nonisolated(unsafe) static let batch: Tensor.Value<Double, 3, Tensor.Layout.Row> = Self.value(Self.batchShape, [1, 2, 3, 4])
 
         @Test
         func `Tensor.Shape.init(_:) makes no allocation`() {
@@ -106,7 +102,9 @@
         @Test
         func `Tensor.Index.Position.validate(against:) makes no allocation`() {
             Self.record("Tensor.Index.Position.validate(against:)", expected: 0) {
-                Benchmark.consume(try? Self.corner.validate(against: Self.matrixShape))
+                do throws(Tensor.Index.Error) {
+                    Benchmark.consume(try Self.corner.validate(against: Self.matrixShape))
+                } catch {}
             }
         }
 
@@ -120,7 +118,9 @@
         @Test
         func `Tensor.Broadcast.align(_:_:) makes no allocation`() {
             Self.record("Tensor.Broadcast.align(_:_:)", expected: 0) {
-                Benchmark.consume(try? Tensor.Broadcast.align(Self.matrixShape, Self.shape([1, 2])))
+                do throws(Tensor.Broadcast.Error) {
+                    Benchmark.consume(try Tensor.Broadcast.align(Self.matrixShape, Self.shape([1, 2])))
+                } catch {}
             }
         }
 
@@ -150,7 +150,7 @@
             Self.record("Tensor.Dynamic.`Value`.init(shape:storage:)", expected: 1) {
                 let value = Tensor.Dynamic.Value<Double>(
                     shape: Tensor.Dynamic.Shape([]),
-                    storage: Elements(minimumCapacity: Tagged<Double, Cardinal>(_unchecked: 1))
+                    storage: Buffer<Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Double>>.Linear(minimumCapacity: Tagged<Double, Cardinal>(_unchecked: 1))
                 )
                 _ = consume value
             }
@@ -160,7 +160,7 @@
         func `Tensor.Named.init(storage:) makes two allocations`() {
             Self.record("Tensor.Named.init(storage:)", expected: 2) {
                 let value = Tensor.Named<Double, Width, Width>(
-                    storage: Elements(minimumCapacity: Tagged<Double, Cardinal>(_unchecked: 4))
+                    storage: Buffer<Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Double>>.Linear(minimumCapacity: Tagged<Double, Cardinal>(_unchecked: 4))
                 )
                 _ = consume value
             }
@@ -169,8 +169,10 @@
         @Test
         func `Tensor.Value.init(shape:elements:) makes one allocation`() {
             Self.record("Tensor.Value.init(shape:elements:)", expected: 1) {
-                let value = try? Tensor.Value<Double, 2, Row>(shape: Self.matrixShape, elements: [1, 2, 3, 4])
-                _ = consume value
+                do throws(Tensor.Shape<2>.Error) {
+                    let value = try Tensor.Value<Double, 2, Tensor.Layout.Row>(shape: Self.matrixShape, elements: [1, 2, 3, 4])
+                    _ = consume value
+                } catch {}
             }
         }
 
@@ -187,7 +189,9 @@
         @Test
         func `Tensor.Value.element(at:) makes no allocation`() {
             Self.record("Tensor.Value.element(at:)", expected: 0) {
-                Benchmark.consume(try? Self.matrix.element(at: Self.corner))
+                do throws(Tensor.Index.Error) {
+                    Benchmark.consume(try Self.matrix.element(at: Self.corner))
+                } catch {}
             }
         }
 
@@ -202,8 +206,10 @@
         @Test
         func `Tensor.Value.reshape(to:) makes one allocation`() {
             Self.record("Tensor.Value.reshape(to:)", expected: 1) {
-                let value = try? Self.matrix.reshape(to: Self.flatShape)
-                _ = consume value
+                do throws(Tensor.Reshape.Error) {
+                    let value = try Self.matrix.reshape(to: Self.flatShape)
+                    _ = consume value
+                } catch {}
             }
         }
 
@@ -218,24 +224,30 @@
         @Test
         func `Tensor.Value.adding(_:) makes one allocation`() {
             Self.record("Tensor.Value.adding(_:)", expected: 1) {
-                let value = try? Self.matrix.adding(Self.matrix)
-                _ = consume value
+                do throws(Tensor.Broadcast.Error) {
+                    let value = try Self.matrix.adding(Self.matrix)
+                    _ = consume value
+                } catch {}
             }
         }
 
         @Test
         func `Tensor.Value.subtracting(_:) makes one allocation`() {
             Self.record("Tensor.Value.subtracting(_:)", expected: 1) {
-                let value = try? Self.matrix.subtracting(Self.matrix)
-                _ = consume value
+                do throws(Tensor.Broadcast.Error) {
+                    let value = try Self.matrix.subtracting(Self.matrix)
+                    _ = consume value
+                } catch {}
             }
         }
 
         @Test
         func `Tensor.Value.multiplying(elementWise:) makes one allocation`() {
             Self.record("Tensor.Value.multiplying(elementWise:)", expected: 1) {
-                let value = try? Self.matrix.multiplying(elementWise: Self.matrix)
-                _ = consume value
+                do throws(Tensor.Broadcast.Error) {
+                    let value = try Self.matrix.multiplying(elementWise: Self.matrix)
+                    _ = consume value
+                } catch {}
             }
         }
 
@@ -250,24 +262,30 @@
         @Test
         func `Tensor.Value.multiplied(by:) of a matrix makes one allocation`() {
             Self.record("Tensor.Value.multiplied(by:)", expected: 1) {
-                let value = try? Self.matrix.multiplied(by: Self.matrix)
-                _ = consume value
+                do throws(Tensor.Broadcast.Error) {
+                    let value = try Self.matrix.multiplied(by: Self.matrix)
+                    _ = consume value
+                } catch {}
             }
         }
 
         @Test
         func `Tensor.Value.multiplied(by:) of a vector makes one allocation`() {
             Self.record("Tensor.Value.multiplied(by:)", expected: 1) {
-                let value = try? Self.matrix.multiplied(by: Self.pair)
-                _ = consume value
+                do throws(Tensor.Broadcast.Error) {
+                    let value = try Self.matrix.multiplied(by: Self.pair)
+                    _ = consume value
+                } catch {}
             }
         }
 
         @Test
         func `Tensor.Value.multiplied(batchedBy:) makes one allocation`() {
             Self.record("Tensor.Value.multiplied(batchedBy:)", expected: 1) {
-                let value = try? Self.batch.multiplied(batchedBy: Self.batch)
-                _ = consume value
+                do throws(Tensor.Broadcast.Error) {
+                    let value = try Self.batch.multiplied(batchedBy: Self.batch)
+                    _ = consume value
+                } catch {}
             }
         }
 
