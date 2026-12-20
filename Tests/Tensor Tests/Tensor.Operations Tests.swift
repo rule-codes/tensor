@@ -820,21 +820,21 @@ extension `Tensor.Operations Tests`.`Tensor Numeric Operations Tests`.Integratio
 }
 
 extension `Tensor.Operations Tests`.`Tensor Numeric Operations Tests`.`Edge Case` {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `mean of an empty tensor stops at its precondition`() async {
         await #expect(processExitsWith: .failure) {
             _ = rank1Tensor([]).mean()
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `variance of an empty tensor stops at its precondition`() async {
         await #expect(processExitsWith: .failure) {
             _ = rank1Tensor([]).variance()
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `stdev of an empty tensor stops at its precondition`() async {
         await #expect(processExitsWith: .failure) {
             _ = rank1Tensor([]).stdev()
