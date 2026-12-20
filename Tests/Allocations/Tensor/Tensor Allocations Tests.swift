@@ -261,7 +261,7 @@
 
         @Test
         func `Tensor.Value.multiplied(by:) of a matrix makes one allocation`() {
-            Self.record("Tensor.Value.multiplied(by:)", expected: 1) {
+            Self.record("Tensor.Value.multiplied(by: Tensor.Value<Element, 2, Layout>)", expected: 1) {
                 do throws(Tensor.Broadcast.Error) {
                     let value = try Self.matrix.multiplied(by: Self.matrix)
                     _ = consume value
@@ -271,7 +271,7 @@
 
         @Test
         func `Tensor.Value.multiplied(by:) of a vector makes one allocation`() {
-            Self.record("Tensor.Value.multiplied(by:)", expected: 1) {
+            Self.record("Tensor.Value.multiplied(by: Tensor.Value<Element, 1, Layout>)", expected: 1) {
                 do throws(Tensor.Broadcast.Error) {
                     let value = try Self.matrix.multiplied(by: Self.pair)
                     _ = consume value
