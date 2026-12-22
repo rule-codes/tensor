@@ -72,7 +72,7 @@ where
 
     @inlinable
     public func product() -> Element {
-        var total = Element(exactly: 1) ?? Element.zero
+        var total: Element = 1
         self._storage.forEach { element in
             total *= element
         }

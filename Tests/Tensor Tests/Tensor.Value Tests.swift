@@ -1,6 +1,7 @@
 import Buffer
 import Buffer_Linear
 import Cardinal
+import Difference
 import Memory
 import Ordinal
 import Storage
@@ -143,5 +144,62 @@ extension `Tensor.Value Tests`.`Tensor Value Tests`.Unit {
             flatPosition[0] = Ordinal(UInt(offset))
             #expect(try flat.element(at: Tensor.Index.Position<1>(flatPosition)) == value)
         }
+    }
+}
+
+private enum Height: Tensor.Axis.`Protocol` {
+    static var size: Int { 2 }
+}
+
+private enum Width: Tensor.Axis.`Protocol` {
+    static var size: Int { 3 }
+}
+
+private func storage(of count: Int) -> Buffer<Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Linear {
+    Buffer<Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Linear(
+        minimumCapacity: Tagged<Int, Cardinal>(_unchecked: Cardinal(UInt(count)))
+    )
+}
+
+extension `Tensor.Value Tests`.`Tensor Value Tests`.Unit {
+    @Test
+    func `a value reports the strides it was built with`() throws {
+        var dims = InlineArray<2, Cardinal>(repeating: .zero)
+        dims[0] = Cardinal(3)
+        dims[1] = Cardinal(2)
+        let shape = Tensor.Shape<2>(dims)
+        let value = Tensor.Value<Int, 2, Tensor.Layout.Strided>(
+            shape: shape,
+            strides: Tensor.Strides<2>(columnMajor: shape),
+            storage: storage(of: 6)
+        )
+
+        #expect(value.strides.values[0] == .positive(Difference.Magnitude(Cardinal.one)))
+        #expect(value.strides.values[1] == .positive(Difference.Magnitude(Cardinal(3))))
+    }
+
+    @Test
+    func `a named tensor takes its extents from its axes in order`() {
+        let named = Tensor.Named<Int, Height, Width>(storage: storage(of: 6))
+
+        #expect(named._dims == [Cardinal(2), Cardinal(3)])
+    }
+
+    @Test
+    func `a dynamic tensor keeps the shape it was built with`() {
+        let value = Tensor.Dynamic.Value<Int>(
+            shape: Tensor.Dynamic.Shape([Cardinal(2), Cardinal(3)]),
+            storage: storage(of: 6)
+        )
+
+        #expect(value._shape == Tensor.Dynamic.Shape([Cardinal(2), Cardinal(3)]))
+    }
+
+    @Test
+    func `a slice specification keeps one choice per axis in order`() {
+        let specification = Tensor.Slice.Specification<2>([.full, .single(Ordinal(1))])
+
+        #expect(specification.axes[0] == .full)
+        #expect(specification.axes[1] == .single(Ordinal(1)))
     }
 }

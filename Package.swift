@@ -54,6 +54,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Tensor"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Difference", package: "difference"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Buffer Linear", package: "buffer"),

@@ -1,9 +1,4 @@
-public protocol _TensorLayoutProtocol: Sendable {
-
-    static var tag: String { get }
-
-    static var isContiguous: Bool { get }
-}
+public protocol _TensorLayoutProtocol: Sendable {}
 
 extension Tensor.Layout {
 
