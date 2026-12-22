@@ -55,6 +55,11 @@ let package = Package(
                 .target(name: "Tensor"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Buffer", package: "buffer"),
+                .product(name: "Buffer Linear", package: "buffer"),
+                .product(name: "Memory", package: "memory"),
+                .product(name: "Storage", package: "storage"),
+                .product(name: "Tagged", package: "tagged"),
             ]
         ),
     ],
