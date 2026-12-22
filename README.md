@@ -1,16 +1,59 @@
 # tensor
 
-Use this package for dense, fixed-rank numeric arrays whose rank is part of the type. Start from `Tensor.Value<Element, Rank, Layout>` with `Tensor.Layout.Row`, built from a `Tensor.Shape<Rank>` and a flat element list. The `Tensor` product is the package's only product. It holds shapes, strides, broadcasting, element access, element-wise arithmetic, 2-D, matrix-vector and batched multiplication, reshape, transpose, the whole-tensor reductions, the statistics `mean()`, `variance()`, `stdev()` and `norm(p:)`, and the transcendental functions, which take any element that conforms to `Numeric.Transcendental` from rule-codes/numeric.
+Use this package for dense, fixed-rank numeric arrays whose rank is part of the type.
 
-## Laws
+Class: atom.
 
-- Elements are given and stored in row-major order: the last axis varies fastest.
-- Every operation allocates new storage and returns a dense row-major result. Nothing is a view, nothing aliases its input, and nothing is lazy. `reshape(to:)` copies too, keeping the row-major element order.
-- `transposed()` copies the elements into transposed order. The result is typed `Tensor.Layout.Strided`, but its strides are row-major over the new storage.
-- A `Tensor.Value` is built only from a shape and a flat element list, or as the result of an operation, so its storage always holds exactly the shape's element count, densely, in row-major order. The initializer that takes explicit strides and storage is internal to the package.
-- `element(at:)`, 2-D `multiplied(by:)`, `transposed()`, `map` and `reshape(to:)` read elements through the tensor's own `strides`. `scaled(by:)`, the reductions and the broadcasting operations are limited to `Tensor.Layout.Row` and walk storage in row-major order of the shape.
-- Broadcasting (`adding`, `subtracting`, `multiplying(elementWise:)`) compares the two shapes one axis at a time. Two sizes are compatible if they are equal or if one of them is 1, and a size-1 axis is stretched to the other size. There is no rank promotion: both operands have the same `Rank`. The first incompatible axis, counting from axis 0, is the one reported.
-- Matrix products never broadcast. A 2-D product or a matrix-vector product reports a mismatched inner dimension at axis 1. `multiplied(batchedBy:)` checks the batch axis first and reports it at axis 0, then reports a mismatched inner dimension at axis 2.
-- Reductions run over every element, whatever the shape. On an empty tensor, `sum()` is zero, `product()` is one, and `minimum()` and `maximum()` are `nil`. `mean()`, `variance()` and `stdev()` divide by the element count, so on an empty tensor they stop at a precondition.
-- `variance()` is the population variance: it divides by the element count, not by count − 1. `stdev()` is its square root. `norm(p:)` is (Σ|x|ᵖ)^(1/p).
-- `element(at:)` checks the position against every axis bound before it reads. An element count or linear offset that overflows traps; it is not thrown.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/tensor", branch: "main")`
+- `.product(name: "Tensor", package: "tensor")`
+
+## Products
+
+- `Tensor` (library)
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### Tensor
+
+- `Tensor` (enum)
+- `Tensor.Axis` (enum)
+- `Tensor.Axis.Protocol` (typealias)
+- `Tensor.Broadcast` (enum)
+- `Tensor.Broadcast.Error` (enum)
+- `Tensor.Dynamic` (enum)
+- `Tensor.Dynamic.Shape` (struct)
+- `Tensor.Dynamic.Value` (struct)
+- `Tensor.Index` (enum)
+- `Tensor.Index.Error` (enum)
+- `Tensor.Index.Position` (struct)
+- `Tensor.Layout` (enum)
+- `Tensor.Layout.Column` (struct)
+- `Tensor.Layout.Protocol` (typealias)
+- `Tensor.Layout.Row` (struct)
+- `Tensor.Layout.Strided` (struct)
+- `Tensor.Named` (struct)
+- `Tensor.Reshape` (enum)
+- `Tensor.Reshape.Error` (enum)
+- `Tensor.Shape` (struct)
+- `Tensor.Shape.Error` (enum)
+- `Tensor.Slice` (enum)
+- `Tensor.Slice.Axis` (enum)
+- `Tensor.Slice.Error` (enum)
+- `Tensor.Slice.Specification` (struct)
+- `Tensor.Storage` (enum)
+- `Tensor.Storage.Aligned` (struct)
+- `Tensor.Storage.Owned` (struct)
+- `Tensor.Strides` (struct)
+- `Tensor.Value` (struct)
