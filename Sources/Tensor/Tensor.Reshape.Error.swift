@@ -9,3 +9,5 @@ extension Tensor.Reshape {
         case notContiguous
     }
 }
+
+extension Tensor.Reshape.Error: Swift.Hashable {}

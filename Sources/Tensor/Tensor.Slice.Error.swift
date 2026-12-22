@@ -10,3 +10,5 @@ extension Tensor.Slice {
         case axisOutOfRange(axis: Cardinal, rank: Cardinal)
     }
 }
+
+extension Tensor.Slice.Error: Swift.Hashable {}

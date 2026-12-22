@@ -13,3 +13,5 @@ extension Tensor.Slice {
         case newAxis
     }
 }
+
+extension Tensor.Slice.Axis: Swift.Hashable {}

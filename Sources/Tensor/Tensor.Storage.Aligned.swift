@@ -6,3 +6,6 @@ extension Tensor.Storage {
         public init() {}
     }
 }
+
+extension Tensor.Storage.Aligned: Swift.Equatable {}
+extension Tensor.Storage.Aligned: Swift.Hashable {}

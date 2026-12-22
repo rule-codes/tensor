@@ -12,3 +12,5 @@ extension Tensor.Dynamic {
         }
     }
 }
+
+extension Tensor.Dynamic.Shape: Swift.Hashable {}

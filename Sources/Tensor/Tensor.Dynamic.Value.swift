@@ -28,3 +28,5 @@ extension Tensor.Dynamic {
         }
     }
 }
+
+extension Tensor.Dynamic.`Value`: Swift.Sendable where Element: Swift.Sendable {}

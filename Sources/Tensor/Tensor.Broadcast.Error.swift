@@ -9,3 +9,5 @@ extension Tensor.Broadcast {
         case rankMismatch(lhs: Cardinal, rhs: Cardinal)
     }
 }
+
+extension Tensor.Broadcast.Error: Swift.Hashable {}

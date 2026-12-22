@@ -10,3 +10,5 @@ extension Tensor.Index {
         case rankMismatch(expected: Cardinal, actual: Cardinal)
     }
 }
+
+extension Tensor.Index.Error: Swift.Hashable {}
