@@ -55,7 +55,6 @@ let package = Package(
                 .target(name: "Tensor"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Numeric", package: "numeric"),
             ]
         ),
     ],
