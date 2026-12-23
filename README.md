@@ -35,6 +35,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Tensor.Dynamic` (enum)
 - `Tensor.Dynamic.Shape` (struct)
 - `Tensor.Dynamic.Value` (struct)
+- `Tensor.Factorization` (struct)
+- `Tensor.Factorization.Error` (enum)
 - `Tensor.Index` (enum)
 - `Tensor.Index.Error` (enum)
 - `Tensor.Index.Position` (struct)

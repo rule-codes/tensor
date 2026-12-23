@@ -12,6 +12,25 @@ public import Tagged
 extension Tensor.Value where Element: Copyable {
 
     @inlinable
+    func step(along axis: Int) -> Int {
+        do throws(Difference.Error) {
+            return try Int(_strides.values[axis])
+        } catch {
+            preconditionFailure("Strides of a constructed tensor are representable as Int: \(error)")
+        }
+    }
+
+    @inlinable
+    func entry(_ index: Int) -> Element where Rank == 1 {
+        _storage[Index<Element>(_unchecked: Ordinal(UInt(index * step(along: 0))))]
+    }
+
+    @inlinable
+    func entry(_ row: Int, _ column: Int) -> Element where Rank == 2 {
+        _storage[Index<Element>(_unchecked: Ordinal(UInt(row * step(along: 0) + column * step(along: 1))))]
+    }
+
+    @inlinable
     public func map<NewElement: Copyable, E: Swift::Error>(
         _ transform: (Element) throws(E) -> NewElement
     ) throws(E) -> Tensor.Value<NewElement, Rank, Tensor.Layout.Row> {

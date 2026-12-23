@@ -52,6 +52,14 @@
         // SAFETY: made once and never mutated; the suite runs serialized.
         nonisolated(unsafe) static let batch: Tensor.Value<Double, 3, Tensor.Layout.Row> = Self.value(Self.batchShape, [1, 2, 3, 4])
 
+        static let factorization: Tensor.Factorization<Double> = {
+            do throws(Tensor.Factorization<Double>.Error) {
+                return try Self.matrix.factorization()
+            } catch {
+                preconditionFailure("\(error)")
+            }
+        }()
+
         @Test
         func `Tensor.Shape.init(_:) makes no allocation`() {
             Self.record("Tensor.Shape.init(_:)", expected: 0) {
@@ -398,6 +406,59 @@
             Self.record("Tensor.Value.tanh()", expected: 1) {
                 let value = Self.vector.tanh()
                 _ = consume value
+            }
+        }
+
+        @Test
+        func `Tensor.Factorization.order makes no allocation`() {
+            Self.record("Tensor.Factorization.order", expected: 0) {
+                Benchmark.consume(Self.factorization.order)
+            }
+        }
+
+        @Test
+        func `Tensor.Factorization.determinant makes no allocation`() {
+            Self.record("Tensor.Factorization.determinant", expected: 0) {
+                Benchmark.consume(Self.factorization.determinant)
+            }
+        }
+
+        @Test
+        func `Tensor.Value.factorization() makes three allocations`() {
+            // CEILING: The value keeps two arrays, the triangles and the row order, and choosing pivots needs the exponents
+            //   of the rows and columns in a third.
+            Self.record("Tensor.Value.factorization()", expected: 3) {
+                do throws(Tensor.Factorization<Double>.Error) {
+                    Benchmark.consume(try Self.matrix.factorization())
+                } catch {}
+            }
+        }
+
+        @Test
+        func `Tensor.Factorization.inverted() makes one allocation`() {
+            Self.record("Tensor.Factorization.inverted()", expected: 1) {
+                let value = Self.factorization.inverted()
+                _ = consume value
+            }
+        }
+
+        @Test
+        func `Tensor.Factorization.solved(_: Tensor.Value<Element, 1, Layout>) makes one allocation`() {
+            Self.record("Tensor.Factorization.solved(_: Tensor.Value<Element, 1, Layout>)", expected: 1) {
+                do throws(Tensor.Broadcast.Error) {
+                    let value = try Self.factorization.solved(Self.pair)
+                    _ = consume value
+                } catch {}
+            }
+        }
+
+        @Test
+        func `Tensor.Factorization.solved(_: Tensor.Value<Element, 2, Layout>) makes one allocation`() {
+            Self.record("Tensor.Factorization.solved(_: Tensor.Value<Element, 2, Layout>)", expected: 1) {
+                do throws(Tensor.Broadcast.Error) {
+                    let value = try Self.factorization.solved(Self.matrix)
+                    _ = consume value
+                } catch {}
             }
         }
     }

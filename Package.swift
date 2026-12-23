@@ -31,6 +31,7 @@ let package = Package(
         ),
         .package(url: "https://github.com/rule-codes/memory", branch: "main"),
         .package(url: "https://github.com/rule-codes/numeric", branch: "main"),
+        .package(url: "https://github.com/rule-codes/matrix", branch: "main"),
     ],
     targets: [
         .target(
@@ -53,6 +54,8 @@ let package = Package(
             name: "Tensor Tests",
             dependencies: [
                 .target(name: "Tensor"),
+                .product(name: "Matrix", package: "matrix"),
+                .product(name: "Buffer Test Support", package: "buffer"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Ordinal", package: "ordinal"),
