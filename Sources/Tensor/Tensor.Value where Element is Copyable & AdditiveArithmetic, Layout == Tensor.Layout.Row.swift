@@ -1,7 +1,3 @@
-public import Buffer_Linear
-public import Memory
-public import Storage
-
 extension Tensor.Value
 where
     Element: Copyable & AdditiveArithmetic,
@@ -26,7 +22,7 @@ where
     public func sum() -> Element {
         var total = Element.zero
 
-        self._storage.forEach { element in
+        forEach { element in
             total += element
         }
         return total

@@ -29,7 +29,7 @@ where
                         for term in terms {
                             total += left(batch, row, term) * right(batch, term, column)
                         }
-                        storage.append(total)
+                        Self.append(total, to: &storage)
                     }
                 }
             }
@@ -47,8 +47,8 @@ where
     @inlinable
     public func scaled(by scalar: Element) -> Tensor.Value<Element, Rank, Tensor.Layout.Row> {
         var storage = Self.storage(for: _shape)
-        self._storage.forEach { element in
-            storage.append(element * scalar)
+        forEach { element in
+            Self.append(element * scalar, to: &storage)
         }
         return Tensor.Value(shape: _shape, strides: _strides, storage: storage)
     }
@@ -56,7 +56,7 @@ where
     @inlinable
     public func product() -> Element {
         var total: Element = 1
-        self._storage.forEach { element in
+        forEach { element in
             total *= element
         }
         return total

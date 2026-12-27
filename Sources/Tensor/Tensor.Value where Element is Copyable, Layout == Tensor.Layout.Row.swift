@@ -21,7 +21,7 @@ where
         }
         var storage = Self.storage(for: shape)
         for element in elements {
-            storage.append(element)
+            Self.append(element, to: &storage)
         }
         self.init(rowMajor: shape, storage: storage)
     }
@@ -38,7 +38,7 @@ where
             Tensor.Shape.Walk(aligned, strides: Tensor.Broadcast.strides(of: other._shape, aligned: aligned))
         )
         for (offset, otherOffset) in offsets {
-            storage.append(combine(element(offset: offset), other.element(offset: otherOffset)))
+            Self.append(combine(element(offset: offset), other.element(offset: otherOffset)), to: &storage)
         }
         return Tensor.Value(rowMajor: aligned, storage: storage)
     }

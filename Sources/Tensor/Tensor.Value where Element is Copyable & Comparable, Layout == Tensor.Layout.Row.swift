@@ -1,7 +1,3 @@
-public import Buffer_Linear
-public import Memory
-public import Storage
-
 extension Tensor.Value
 where
     Element: Copyable & Comparable,
@@ -11,7 +7,7 @@ where
     @inlinable
     public func minimum() -> Element? {
         var current: Element? = nil
-        self._storage.forEach { element in
+        forEach { element in
             if let c = current {
                 if element < c { current = element }
             } else {
@@ -24,7 +20,7 @@ where
     @inlinable
     public func maximum() -> Element? {
         var current: Element? = nil
-        self._storage.forEach { element in
+        forEach { element in
             if let c = current {
                 if element > c { current = element }
             } else {

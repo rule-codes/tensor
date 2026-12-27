@@ -83,4 +83,17 @@ extension Tensor.Value where Element: ~Copyable {
             minimumCapacity: Tagged<Element, Cardinal>(_unchecked: shape.count)
         )
     }
+
+    @inlinable
+    static func append(
+        _ element: consuming Element,
+        to storage: inout Buffer<Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Element>>.Linear
+    ) {
+        storage.append(element)
+    }
+
+    @inlinable
+    func forEach(_ body: (borrowing Element) -> Void) {
+        _storage.forEach(body)
+    }
 }

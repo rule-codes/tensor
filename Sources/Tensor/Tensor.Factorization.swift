@@ -134,7 +134,7 @@ extension Tensor.Factorization {
     ) -> Tensor.Value<Element, Rank, Tensor.Layout.Row> {
         var solution = Tensor.Value<Element, Rank, Tensor.Layout.Row>.storage(for: shape)
         for row in rows {
-            for column in columns { solution.append(right(row, column)) }
+            for column in columns { Tensor.Value<Element, Rank, Tensor.Layout.Row>.append(right(row, column), to: &solution) }
         }
         for row in triangles.indices {
             for column in 0..<row {

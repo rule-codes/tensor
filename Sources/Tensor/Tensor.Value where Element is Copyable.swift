@@ -20,7 +20,7 @@ extension Tensor.Value where Element: Copyable {
     ) throws(E) -> Tensor.Value<NewElement, Rank, Tensor.Layout.Row> {
         var storage = Tensor.Value<NewElement, Rank, Tensor.Layout.Row>.storage(for: _shape)
         for offset in Tensor.Shape.Walk(_shape, strides: _strides) {
-            storage.append(try transform(element(offset: offset)))
+            Tensor.Value<NewElement, Rank, Tensor.Layout.Row>.append(try transform(element(offset: offset)), to: &storage)
         }
         return Tensor.Value<NewElement, Rank, Tensor.Layout.Row>(rowMajor: _shape, storage: storage)
     }
@@ -34,7 +34,7 @@ extension Tensor.Value where Element: Copyable {
         }
         var storage = Tensor.Value<Element, NewRank, Tensor.Layout.Row>.storage(for: newShape)
         for offset in Tensor.Shape.Walk(_shape, strides: _strides) {
-            storage.append(element(offset: offset))
+            Tensor.Value<Element, NewRank, Tensor.Layout.Row>.append(element(offset: offset), to: &storage)
         }
         return Tensor.Value<Element, NewRank, Tensor.Layout.Row>(rowMajor: newShape, storage: storage)
     }
@@ -59,7 +59,7 @@ extension Tensor.Value where Element: Copyable {
         let strides = Tensor.Strides<2>([_strides.values[1], _strides.values[0]])
         var storage = Self.storage(for: shape)
         for offset in Tensor.Shape.Walk(shape, strides: strides) {
-            storage.append(element(offset: offset))
+            Self.append(element(offset: offset), to: &storage)
         }
         return Tensor.Value<Element, 2, Tensor.Layout.Strided>(rowMajor: shape, storage: storage)
     }
