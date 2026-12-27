@@ -31,7 +31,11 @@ extension Tensor.Index.Position {
                 stride.polarity == .negative
                 ? Difference.negative(Difference.Magnitude(Cardinal(magnitude)))
                 : Difference.positive(Difference.Magnitude(Cardinal(magnitude)))
-            total += component
+            do throws(Difference.Error) {
+                try total += component
+            } catch {
+                preconditionFailure("Tensor linear offset overflow")
+            }
         }
         return total
     }

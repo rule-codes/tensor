@@ -1,4 +1,5 @@
 import Cardinal
+import Difference
 import Ordinal
 import Tensor
 import Testing
@@ -838,6 +839,19 @@ extension `Tensor.Operations Tests`.`Tensor Numeric Operations Tests`.`Edge Case
     func `stdev of an empty tensor stops at its precondition`() async {
         await #expect(processExitsWith: .failure) {
             _ = rank1Tensor([]).stdev()
+        }
+    }
+}
+
+extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.`Edge Case` {
+    @Test(.timeLimit(.minutes(1)))
+    func `a linear offset stops one past the largest magnitude`() async {
+        let largest = Tensor.Strides<2>([Difference.positive(.init(Cardinal(UInt.max))), .zero])
+        #expect(Tensor.Index.Position<2>([1, 1]).linearize(strides: largest) == largest.values[0])
+
+        await #expect(processExitsWith: .failure) {
+            let past = Tensor.Strides<2>([Difference.positive(.init(Cardinal(UInt.max))), .one])
+            _ = Tensor.Index.Position<2>([1, 1]).linearize(strides: past)
         }
     }
 }
