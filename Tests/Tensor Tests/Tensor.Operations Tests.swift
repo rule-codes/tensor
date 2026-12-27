@@ -28,11 +28,11 @@ private func readElement<Element: Copyable, Layout: Tensor.Layout.`Protocol`>(
     return try tensor.element(at: pos)
 }
 
-private func rank2Shape(_ rows: Int, _ cols: Int) -> Tensor.Shape<2> {
+private func rank2Shape(_ rows: Int, _ cols: Int) throws(Tensor.Shape<2>.Error) -> Tensor.Shape<2> {
     var dims = InlineArray<2, Cardinal>(repeating: .zero)
     dims[0] = Cardinal(UInt(rows))
     dims[1] = Cardinal(UInt(cols))
-    return Tensor.Shape<2>(dims)
+    return try Tensor.Shape<2>(dims)
 }
 
 private func readElement3<Element: Copyable, Layout: Tensor.Layout.`Protocol`>(
@@ -49,18 +49,18 @@ private func readElement3<Element: Copyable, Layout: Tensor.Layout.`Protocol`>(
     return try tensor.element(at: pos)
 }
 
-private func rank3Shape(_ d0: Int, _ d1: Int, _ d2: Int) -> Tensor.Shape<3> {
+private func rank3Shape(_ d0: Int, _ d1: Int, _ d2: Int) throws(Tensor.Shape<3>.Error) -> Tensor.Shape<3> {
     var dims = InlineArray<3, Cardinal>(repeating: .zero)
     dims[0] = Cardinal(UInt(d0))
     dims[1] = Cardinal(UInt(d1))
     dims[2] = Cardinal(UInt(d2))
-    return Tensor.Shape<3>(dims)
+    return try Tensor.Shape<3>(dims)
 }
 
 extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.Unit {
     @Test
     func `element-wise addition produces correct sums`() throws {
-        let shape = rank2Shape(2, 2)
+        let shape = try rank2Shape(2, 2)
         let a = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
             shape: shape,
             elements: [1, 2, 3, 4]
@@ -78,7 +78,7 @@ extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.Unit {
 
     @Test
     func `element-wise subtraction produces correct differences`() throws {
-        let shape = rank2Shape(2, 2)
+        let shape = try rank2Shape(2, 2)
         let a = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
             shape: shape,
             elements: [10, 20, 30, 40]
@@ -94,7 +94,7 @@ extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.Unit {
 
     @Test
     func `scalar multiplication scales every element by the scalar`() throws {
-        let shape = rank2Shape(2, 2)
+        let shape = try rank2Shape(2, 2)
         let a = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
             shape: shape,
             elements: [1, 2, 3, 4]
@@ -106,7 +106,7 @@ extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.Unit {
 
     @Test
     func `sum reduction returns total across all elements`() throws {
-        let shape = rank2Shape(2, 3)
+        let shape = try rank2Shape(2, 3)
         let a = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
             shape: shape,
             elements: [1, 2, 3, 4, 5, 6]
@@ -116,7 +116,7 @@ extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.Unit {
 
     @Test
     func `product reduction returns multiplied total`() throws {
-        let shape = rank2Shape(2, 2)
+        let shape = try rank2Shape(2, 2)
         let a = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
             shape: shape,
             elements: [1, 2, 3, 4]
@@ -126,7 +126,7 @@ extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.Unit {
 
     @Test
     func `min and max reductions return extremes`() throws {
-        let shape = rank2Shape(2, 2)
+        let shape = try rank2Shape(2, 2)
         let a = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
             shape: shape,
             elements: [4, 1, 9, 3]
@@ -137,7 +137,7 @@ extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.Unit {
 
     @Test
     func `transpose swaps axes for rank-2 tensor`() throws {
-        let shape = rank2Shape(2, 3)
+        let shape = try rank2Shape(2, 3)
         let a = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
             shape: shape,
             elements: [1, 2, 3, 4, 5, 6]
@@ -153,8 +153,8 @@ extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.Unit {
 
     @Test
     func `matmul of 2x3 by 3x2 produces 2x2 result`() throws {
-        let aShape = rank2Shape(2, 3)
-        let bShape = rank2Shape(3, 2)
+        let aShape = try rank2Shape(2, 3)
+        let bShape = try rank2Shape(3, 2)
         let a = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
             shape: aShape,
             elements: [1, 2, 3, 4, 5, 6]
@@ -178,18 +178,18 @@ extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.Unit {
 
         var dims1 = InlineArray<1, Cardinal>(repeating: .zero)
         dims1[0] = Cardinal(6)
-        let shape1 = Tensor.Shape<1>(dims1)
+        let shape1 = try Tensor.Shape<1>(dims1)
         let a = try Tensor.Value<Int, 1, Tensor.Layout.Row>(
             shape: shape1,
             elements: [1, 2, 3, 4, 5, 6]
         )
-        let b = try a.reshape(to: rank2Shape(2, 3))
+        let b = try a.reshape(to: try rank2Shape(2, 3))
         #expect(b.shape.dims[0] == Cardinal(2))
         #expect(b.shape.dims[1] == Cardinal(3))
         #expect(try readElement(from: b, at: 0, 0) == 1)
         #expect(try readElement(from: b, at: 1, 2) == 6)
 
-        let c = try b.reshape(to: rank2Shape(3, 2))
+        let c = try b.reshape(to: try rank2Shape(3, 2))
         #expect(c.shape.dims[0] == Cardinal(3))
         #expect(c.shape.dims[1] == Cardinal(2))
         #expect(try readElement(from: c, at: 0, 0) == 1)
@@ -198,7 +198,7 @@ extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.Unit {
 
     @Test
     func `map applies transform to every element`() throws {
-        let shape = rank2Shape(2, 2)
+        let shape = try rank2Shape(2, 2)
         let a = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
             shape: shape,
             elements: [1, 2, 3, 4]
@@ -215,11 +215,11 @@ extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.Unit {
         dimsA[0] = .one
         dimsA[1] = Cardinal(3)
         let a = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
-            shape: Tensor.Shape<2>(dimsA),
+            shape: try Tensor.Shape<2>(dimsA),
             elements: [1, 2, 3]
         )
         let b = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
-            shape: rank2Shape(2, 3),
+            shape: try rank2Shape(2, 3),
             elements: [10, 20, 30, 40, 50, 60]
         )
         let result = try a.adding(b)
@@ -239,14 +239,14 @@ extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.Unit {
         dimsA[0] = Cardinal(2)
         dimsA[1] = .one
         let a = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
-            shape: Tensor.Shape<2>(dimsA),
+            shape: try Tensor.Shape<2>(dimsA),
             elements: [1, 2]
         )
         var dimsB = InlineArray<2, Cardinal>(repeating: .zero)
         dimsB[0] = .one
         dimsB[1] = Cardinal(2)
         let b = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
-            shape: Tensor.Shape<2>(dimsB),
+            shape: try Tensor.Shape<2>(dimsB),
             elements: [10, 20]
         )
         let result = try a.adding(b)
@@ -261,11 +261,11 @@ extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.Unit {
     @Test
     func `broadcast addition of rank-3 (2,1,3) and (1,2,3) broadcasts two distinct axes`() throws {
         let a = try Tensor.Value<Int, 3, Tensor.Layout.Row>(
-            shape: rank3Shape(2, 1, 3),
+            shape: try rank3Shape(2, 1, 3),
             elements: [1, 2, 3, 4, 5, 6]
         )
         let b = try Tensor.Value<Int, 3, Tensor.Layout.Row>(
-            shape: rank3Shape(1, 2, 3),
+            shape: try rank3Shape(1, 2, 3),
             elements: [10, 20, 30, 40, 50, 60]
         )
         let result = try a.adding(b)
@@ -288,14 +288,14 @@ extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.Unit {
         dimsA[0] = Cardinal(2)
         dimsA[1] = .one
         let a = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
-            shape: Tensor.Shape<2>(dimsA),
+            shape: try Tensor.Shape<2>(dimsA),
             elements: [10, 20]
         )
         var dimsB = InlineArray<2, Cardinal>(repeating: .zero)
         dimsB[0] = .one
         dimsB[1] = Cardinal(2)
         let b = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
-            shape: Tensor.Shape<2>(dimsB),
+            shape: try Tensor.Shape<2>(dimsB),
             elements: [1, 2]
         )
         let result = try a.subtracting(b)
@@ -313,14 +313,14 @@ extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.Unit {
         dimsA[0] = Cardinal(2)
         dimsA[1] = .one
         let a = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
-            shape: Tensor.Shape<2>(dimsA),
+            shape: try Tensor.Shape<2>(dimsA),
             elements: [2, 3]
         )
         var dimsB = InlineArray<2, Cardinal>(repeating: .zero)
         dimsB[0] = .one
         dimsB[1] = Cardinal(2)
         let b = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
-            shape: Tensor.Shape<2>(dimsB),
+            shape: try Tensor.Shape<2>(dimsB),
             elements: [5, 7]
         )
         let result = try a.multiplying(elementWise: b)
@@ -333,23 +333,23 @@ extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.Unit {
 
 extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.Integration {
     @Test
-    func `broadcast align on same shape returns same shape`() throws(Tensor.Broadcast.Error) {
-        let s = rank2Shape(2, 3)
+    func `broadcast align on same shape returns same shape`() throws {
+        let s = try rank2Shape(2, 3)
         let aligned = try Tensor.Broadcast.align(s, s)
         #expect(aligned.dims[0] == Cardinal(2))
         #expect(aligned.dims[1] == Cardinal(3))
     }
 
     @Test
-    func `broadcast align with unit axis expands to other operand`() throws(Tensor.Broadcast.Error) {
+    func `broadcast align with unit axis expands to other operand`() throws {
         var dimsA = InlineArray<2, Cardinal>(repeating: .zero)
         dimsA[0] = .one
         dimsA[1] = Cardinal(3)
         var dimsB = InlineArray<2, Cardinal>(repeating: .zero)
         dimsB[0] = Cardinal(2)
         dimsB[1] = Cardinal(3)
-        let a = Tensor.Shape<2>(dimsA)
-        let b = Tensor.Shape<2>(dimsB)
+        let a = try Tensor.Shape<2>(dimsA)
+        let b = try Tensor.Shape<2>(dimsB)
         let aligned = try Tensor.Broadcast.align(a, b)
         #expect(aligned.dims[0] == Cardinal(2))
         #expect(aligned.dims[1] == Cardinal(3))
@@ -359,8 +359,8 @@ extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.Integration 
 extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.`Edge Case` {
     @Test
     func `matmul with incompatible inner dim throws incompatibleShapes`() throws {
-        let aShape = rank2Shape(2, 3)
-        let bShape = rank2Shape(4, 2)
+        let aShape = try rank2Shape(2, 3)
+        let bShape = try rank2Shape(4, 2)
         let a = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
             shape: aShape,
             elements: [1, 2, 3, 4, 5, 6]
@@ -386,12 +386,12 @@ extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.`Edge Case` 
 
     @Test
     func `reshape with mismatched product throws productNotPreserved`() throws {
-        let shape = rank2Shape(2, 3)
+        let shape = try rank2Shape(2, 3)
         let a = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
             shape: shape,
             elements: [1, 2, 3, 4, 5, 6]
         )
-        let wrong = rank2Shape(2, 4)
+        let wrong = try rank2Shape(2, 4)
         do throws(Tensor.Reshape.Error) {
             _ = try a.reshape(to: wrong)
             #expect(Bool(false), "Expected throw")
@@ -401,15 +401,15 @@ extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.`Edge Case` 
     }
 
     @Test
-    func `broadcast align on incompatible non-unit dims throws incompatibleShapes`() {
+    func `broadcast align on incompatible non-unit dims throws incompatibleShapes`() throws(Tensor.Shape<2>.Error) {
         var dimsA = InlineArray<2, Cardinal>(repeating: .zero)
         dimsA[0] = Cardinal(2)
         dimsA[1] = Cardinal(3)
         var dimsB = InlineArray<2, Cardinal>(repeating: .zero)
         dimsB[0] = Cardinal(2)
         dimsB[1] = Cardinal(5)
-        let a = Tensor.Shape<2>(dimsA)
-        let b = Tensor.Shape<2>(dimsB)
+        let a = try Tensor.Shape<2>(dimsA)
+        let b = try Tensor.Shape<2>(dimsB)
 
         do throws(Tensor.Broadcast.Error) {
             _ = try Tensor.Broadcast.align(a, b)
@@ -441,11 +441,10 @@ private func rank1Tensor(
 ) -> Tensor.Value<Double, 1, Tensor.Layout.Row> {
     var dims = InlineArray<1, Cardinal>(repeating: .zero)
     dims[0] = Cardinal(UInt(elements.count))
-    let shape = Tensor.Shape<1>(dims)
     let result: Tensor.Value<Double, 1, Tensor.Layout.Row>
     do throws(Tensor.Shape<1>.Error) {
         result = try Tensor.Value<Double, 1, Tensor.Layout.Row>(
-            shape: shape,
+            shape: Tensor.Shape<1>(dims),
             elements: elements
         )
     } catch {
@@ -462,11 +461,10 @@ private func rank2Tensor(
     var dims = InlineArray<2, Cardinal>(repeating: .zero)
     dims[0] = Cardinal(UInt(rows))
     dims[1] = Cardinal(UInt(cols))
-    let shape = Tensor.Shape<2>(dims)
     let result: Tensor.Value<Double, 2, Tensor.Layout.Row>
     do throws(Tensor.Shape<2>.Error) {
         result = try Tensor.Value<Double, 2, Tensor.Layout.Row>(
-            shape: shape,
+            shape: Tensor.Shape<2>(dims),
             elements: elements
         )
     } catch {
@@ -485,11 +483,10 @@ private func rank3Tensor(
     dims[0] = Cardinal(UInt(batches))
     dims[1] = Cardinal(UInt(rows))
     dims[2] = Cardinal(UInt(cols))
-    let shape = Tensor.Shape<3>(dims)
     let result: Tensor.Value<Double, 3, Tensor.Layout.Row>
     do throws(Tensor.Shape<3>.Error) {
         result = try Tensor.Value<Double, 3, Tensor.Layout.Row>(
-            shape: shape,
+            shape: Tensor.Shape<3>(dims),
             elements: elements
         )
     } catch {
@@ -821,37 +818,33 @@ extension `Tensor.Operations Tests`.`Tensor Numeric Operations Tests`.Integratio
 }
 
 extension `Tensor.Operations Tests`.`Tensor Numeric Operations Tests`.`Edge Case` {
-    @Test(.timeLimit(.minutes(1)))
-    func `mean of an empty tensor stops at its precondition`() async {
-        await #expect(processExitsWith: .failure) {
-            _ = rank1Tensor([]).mean()
-        }
-    }
-
-    @Test(.timeLimit(.minutes(1)))
-    func `variance of an empty tensor stops at its precondition`() async {
-        await #expect(processExitsWith: .failure) {
-            _ = rank1Tensor([]).variance()
-        }
-    }
-
-    @Test(.timeLimit(.minutes(1)))
-    func `stdev of an empty tensor stops at its precondition`() async {
-        await #expect(processExitsWith: .failure) {
-            _ = rank1Tensor([]).stdev()
-        }
+    @Test
+    func `the mean, variance and deviation of an empty tensor are not a number`() {
+        #expect(rank1Tensor([]).mean().isNaN)
+        #expect(rank1Tensor([]).variance().isNaN)
+        #expect(rank1Tensor([]).stdev().isNaN)
     }
 }
 
 extension `Tensor.Operations Tests`.`Tensor Value Operations Tests`.`Edge Case` {
-    @Test(.timeLimit(.minutes(1)))
-    func `a linear offset stops one past the largest magnitude`() async {
-        let largest = Tensor.Strides<2>([Difference.positive(.init(Cardinal(UInt.max))), .zero])
-        #expect(Tensor.Index.Position<2>([1, 1]).linearize(strides: largest) == largest.values[0])
+    @Test
+    func `a linear offset is refused one past the largest magnitude`() throws {
+        let largest = Difference.positive(.init(Cardinal(UInt.max)))
+        let position = Tensor.Index.Position<2>([1, 1])
 
-        await #expect(processExitsWith: .failure) {
-            let past = Tensor.Strides<2>([Difference.positive(.init(Cardinal(UInt.max))), .one])
-            _ = Tensor.Index.Position<2>([1, 1]).linearize(strides: past)
+        #expect(try position.linearize(strides: Tensor.Strides([largest, .zero])) == largest)
+        #expect(throws: Difference.Error.overflow) {
+            try position.linearize(strides: Tensor.Strides([largest, .one]))
         }
+        #expect(throws: Difference.Error.overflow) {
+            try Tensor.Index.Position<2>([2, 1]).linearize(strides: Tensor.Strides([largest, .zero]))
+        }
+    }
+
+    @Test
+    func `a negative stride moves a linear offset back`() throws {
+        let strides = Tensor.Strides<2>([.positive(.init(Cardinal(7))), .negative(.init(Cardinal(2)))])
+
+        #expect(try Tensor.Index.Position<2>([1, 3]).linearize(strides: strides) == .one)
     }
 }

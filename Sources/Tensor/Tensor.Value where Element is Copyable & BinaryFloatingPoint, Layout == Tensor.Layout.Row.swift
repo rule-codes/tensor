@@ -11,23 +11,21 @@ where
 
     @inlinable
     public func mean() -> Element {
-        precondition(self.shape.count != .zero, "mean() of an empty tensor is undefined")
-        let total: Element = self.sum()
-
-        let count = Element(Int(bitPattern: self.shape.count))
-        return total / count
+        var total = Element.zero
+        self._storage.forEach { element in
+            total += element
+        }
+        return total / Element(Int(bitPattern: _shape.count))
     }
 
     @inlinable
     public func variance() -> Element {
-        precondition(self.shape.count != .zero, "variance() of an empty tensor is undefined")
-        let m: Element = self.mean()
+        let mean = mean()
         var total = Element.zero
         self._storage.forEach { element in
-            let deviation = element - m
+            let deviation = element - mean
             total += deviation * deviation
         }
-        let count = Element(Int(bitPattern: self.shape.count))
-        return total / count
+        return total / Element(Int(bitPattern: _shape.count))
     }
 }

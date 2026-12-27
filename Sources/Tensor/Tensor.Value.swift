@@ -1,7 +1,9 @@
 public import Buffer
 public import Buffer_Linear
+public import Cardinal
 public import Memory
 public import Storage
+public import Tagged
 
 extension Tensor {
 
@@ -10,18 +12,18 @@ extension Tensor {
     {
 
         @usableFromInline
-        package var _shape: Tensor.Shape<Rank>
+        package let _shape: Tensor.Shape<Rank>
 
         @usableFromInline
-        package var _strides: Tensor.Strides<Rank>
+        package let _strides: Tensor.Strides<Rank>
 
         @usableFromInline
-        package var _storage:
+        package let _storage:
             Buffer<Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Element>>
                 .Linear
 
         @inlinable
-        package init(
+        init(
             shape: Tensor.Shape<Rank>,
             strides: Tensor.Strides<Rank>,
             storage:
@@ -36,7 +38,32 @@ extension Tensor {
     }
 }
 
-extension Tensor.Value {
+extension Tensor.Value where Element: ~Copyable {
+
+    @inlinable
+    init(
+        rowMajor shape: Tensor.Shape<Rank>,
+        storage:
+            consuming Buffer<
+                Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Element>
+            >.Linear
+    ) {
+        self.init(shape: shape, strides: Tensor.Strides(rowMajor: shape), storage: storage)
+    }
+
+    @inlinable
+    package init(
+        columnMajor shape: Tensor.Shape<Rank>,
+        storage:
+            consuming Buffer<
+                Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Element>
+            >.Linear
+    ) {
+        self.init(shape: shape, strides: Tensor.Strides(columnMajor: shape), storage: storage)
+    }
+}
+
+extension Tensor.Value where Element: ~Copyable {
 
     @inlinable
     public var shape: Tensor.Shape<Rank> {
@@ -46,5 +73,14 @@ extension Tensor.Value {
     @inlinable
     public var strides: Tensor.Strides<Rank> {
         _strides
+    }
+
+    @inlinable
+    static func storage(
+        for shape: Tensor.Shape<Rank>
+    ) -> Buffer<Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Element>>.Linear {
+        Buffer<Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Element>>.Linear(
+            minimumCapacity: Tagged<Element, Cardinal>(_unchecked: shape.count)
+        )
     }
 }

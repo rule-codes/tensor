@@ -4,10 +4,10 @@ extension Tensor.Factorization {
     struct Scale {
 
         @usableFromInline
-        var exponents: [Element.Exponent]
+        var exponents: [Int]
 
         @inlinable
-        init(exponents: [Element.Exponent]) {
+        init(exponents: [Int]) {
             self.exponents = exponents
         }
     }
@@ -16,19 +16,19 @@ extension Tensor.Factorization {
 extension Tensor.Factorization.Scale {
 
     @inlinable
-    init?(_ entries: [Element], order: Int) {
-        var exponents = [Element.Exponent]()
-        exponents.reserveCapacity(2 * order)
-        for row in 0..<order {
+    init?(_ matrix: Tensor.Factorization<Element>.Triangles) {
+        var exponents = [Int]()
+        exponents.reserveCapacity(2 &* matrix.order)
+        for row in matrix.indices {
             var largest: Element = 0
-            for column in 0..<order { largest = Swift.max(largest, entries[row * order + column].magnitude) }
+            for column in matrix.indices { largest = Swift.max(largest, matrix[row, column].magnitude) }
             guard largest > 0 else { return nil }
-            exponents.append(largest.exponent)
+            exponents.append(Int(clamping: largest.exponent))
         }
-        for column in 0..<order {
-            var largest: Element.Exponent?
-            for row in 0..<order where entries[row * order + column] != 0 {
-                let exponent = entries[row * order + column].exponent - exponents[row]
+        for column in matrix.indices {
+            var largest: Int?
+            for row in matrix.indices where matrix[row, column] != 0 {
+                let exponent = Int(clamping: matrix[row, column].exponent) &- exponents[row]
                 largest = Swift.max(largest ?? exponent, exponent)
             }
             guard let largest else { return nil }
@@ -38,8 +38,8 @@ extension Tensor.Factorization.Scale {
     }
 
     @inlinable
-    func size(of entry: Element, row: Int, column: Int) -> Element {
-        let order = exponents.count / 2
-        return Element(sign: .plus, exponent: -exponents[row] - exponents[order + column], significand: entry.magnitude)
+    func size(of entry: Element, row: Int, column: Int, order: Int) -> Element {
+        let exponent = 0 &- exponents[row] &- exponents[order &+ column]
+        return Element(sign: .plus, exponent: Element.Exponent(clamping: exponent), significand: entry.magnitude)
     }
 }

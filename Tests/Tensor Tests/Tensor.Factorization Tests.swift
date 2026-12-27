@@ -105,6 +105,19 @@ extension `Tensor.Factorization Tests` {
     }
 
     @Test
+    func `a pivot as small as the rounding error is singular, and one twice as large is not`() throws {
+        let rounding = 16 * Double.ulpOfOne
+
+        #expect(try refusal(of: tensor(2, 2, [1, 1, 1, 1 + rounding])) == .singular)
+        #expect(try refusal(of: tensor(2, 2, [1, 1, 1, 1 + 2 * rounding])) == nil)
+    }
+
+    @Test
+    func `an exchanged row keeps the size it is judged by`() throws {
+        #expect(try tensor(2, 2, [0, 1e-30, 1, 1]).factorization().determinant == -1e-30)
+    }
+
+    @Test
     func `a matrix that is not square is refused with its extents`() throws {
         #expect(try refusal(of: tensor(1, 2, [1.0, 2])) == .notSquare(rows: 1, columns: 2))
     }

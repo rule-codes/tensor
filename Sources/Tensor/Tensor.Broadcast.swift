@@ -14,33 +14,39 @@ extension Tensor.Broadcast {
         _ lhs: Tensor.Shape<Rank>,
         _ rhs: Tensor.Shape<Rank>
     ) throws(Error) -> Tensor.Shape<Rank> {
-        var dims = InlineArray<Rank, Cardinal>(repeating: .zero)
-
-        for axis in 0..<Rank {
-            let a = lhs.dims[axis]
-            let b = rhs.dims[axis]
-            if a == b {
-                dims[axis] = a
-            } else if a == .one {
-                dims[axis] = b
-            } else if b == .one {
-                dims[axis] = a
-            } else {
-
-                let axisCardinal: Cardinal
-                do throws(Cardinal.Error) {
-                    axisCardinal = try Cardinal(axis)
-                } catch {
-                    preconditionFailure("axis ≥ 0 by construction: \(error)")
-                }
+        var dims = lhs.dims
+        for axis in dims.indices where lhs.dims[axis] != rhs.dims[axis] {
+            if lhs.dims[axis] == .one {
+                dims[axis] = rhs.dims[axis]
+            } else if rhs.dims[axis] != .one {
                 throw .incompatibleShapes(
-                    axis: axisCardinal,
-                    lhs: a,
-                    rhs: b
+                    axis: Cardinal(UInt(bitPattern: axis)),
+                    lhs: lhs.dims[axis],
+                    rhs: rhs.dims[axis]
                 )
             }
         }
-        return Tensor.Shape<Rank>(dims)
+        do throws(Tensor.Shape<Rank>.Error) {
+            return try Tensor.Shape(dims)
+        } catch {
+            throw .elementCountOverflow
+        }
+    }
+
+    @inlinable
+    static func shape<let Rank: Int, Element: ~Copyable>(
+        _ dims: InlineArray<Rank, Cardinal>,
+        of _: Element.Type
+    ) throws(Error) -> Tensor.Shape<Rank> {
+        let shape: Tensor.Shape<Rank>
+        do throws(Tensor.Shape<Rank>.Error) {
+            shape = try Tensor.Shape(dims)
+        } catch {
+            throw .elementCountOverflow
+        }
+        let bytes = Int(bitPattern: shape.count).multipliedReportingOverflow(by: MemoryLayout<Element>.stride)
+        guard !bytes.overflow else { throw .elementCountOverflow }
+        return shape
     }
 }
 
@@ -50,24 +56,16 @@ extension Tensor.Broadcast {
     public static func position<let Rank: Int>(
         ofLinearIndex linearIndex: Ordinal,
         in shape: Tensor.Shape<Rank>
-    ) -> Tensor.Index.Position<Rank> {
+    ) -> Tensor.Index.Position<Rank>? {
+        guard linearIndex < shape.count else { return nil }
         var positions = InlineArray<Rank, Ordinal>(repeating: .zero)
-        var remaining: Int
-        do throws(Ordinal.Error) {
-            remaining = try Int(linearIndex)
-        } catch {
-            preconditionFailure("Tensor linear index exceeds Int.max")
-        }
-
-        for axis in stride(from: Rank - 1, through: 0, by: -1) {
-            let dim: Int
-            do throws(Cardinal.Error) {
-                dim = try Int(shape.dims[axis])
-            } catch {
-                preconditionFailure("Tensor extent exceeds Int.max")
-            }
-            positions[axis] = Ordinal(UInt(remaining % dim))
-            remaining /= dim
+        var remaining = UInt(bitPattern: Int(bitPattern: linearIndex))
+        for axis in positions.indices.reversed() {
+            let (quotient, remainder) = remaining.quotientAndRemainder(
+                dividingBy: UInt(bitPattern: Int(bitPattern: shape.dims[axis]))
+            )
+            positions[axis] = Ordinal(remainder)
+            remaining = quotient
         }
         return Tensor.Index.Position<Rank>(positions)
     }
@@ -81,11 +79,8 @@ extension Tensor.Broadcast {
         aligned: Tensor.Shape<Rank>
     ) -> Tensor.Strides<Rank> {
         var strides = Tensor.Strides<Rank>(rowMajor: shape)
-
-        for axis in 0..<Rank {
-            if shape.dims[axis] == .one && aligned.dims[axis] != .one {
-                strides.values[axis] = .zero
-            }
+        for axis in shape.dims.indices where shape.dims[axis] == .one && aligned.dims[axis] != .one {
+            strides.values[axis] = .zero
         }
         return strides
     }

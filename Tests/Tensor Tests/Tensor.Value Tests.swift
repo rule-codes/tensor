@@ -27,7 +27,7 @@ extension `Tensor.Value Tests`.`Tensor Value Tests`.Unit {
         var dims = InlineArray<2, Cardinal>(repeating: .zero)
         dims[0] = Cardinal(2)
         dims[1] = Cardinal(3)
-        let shape = Tensor.Shape<2>(dims)
+        let shape = try Tensor.Shape<2>(dims)
         let tensor = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
             shape: shape,
             elements: [1, 2, 3, 4, 5, 6]
@@ -41,7 +41,7 @@ extension `Tensor.Value Tests`.`Tensor Value Tests`.Unit {
         var dims = InlineArray<2, Cardinal>(repeating: .zero)
         dims[0] = Cardinal(2)
         dims[1] = Cardinal(3)
-        let shape = Tensor.Shape<2>(dims)
+        let shape = try Tensor.Shape<2>(dims)
         let tensor = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
             shape: shape,
             elements: [10, 20, 30, 40, 50, 60]
@@ -60,11 +60,11 @@ extension `Tensor.Value Tests`.`Tensor Value Tests`.Unit {
 
 extension `Tensor.Value Tests`.`Tensor Value Tests`.`Edge Case` {
     @Test
-    func `mismatched element count throws elementCountMismatch`() {
+    func `mismatched element count throws elementCountMismatch`() throws(Tensor.Shape<2>.Error) {
         var dims = InlineArray<2, Cardinal>(repeating: .zero)
         dims[0] = Cardinal(2)
         dims[1] = Cardinal(3)
-        let shape = Tensor.Shape<2>(dims)
+        let shape = try Tensor.Shape<2>(dims)
 
         do throws(Tensor.Shape<2>.Error) {
             _ = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
@@ -82,7 +82,7 @@ extension `Tensor.Value Tests`.`Tensor Value Tests`.`Edge Case` {
         var dims = InlineArray<2, Cardinal>(repeating: .zero)
         dims[0] = Cardinal(2)
         dims[1] = Cardinal(3)
-        let shape = Tensor.Shape<2>(dims)
+        let shape = try Tensor.Shape<2>(dims)
         let tensor = try Tensor.Value<Int, 2, Tensor.Layout.Row>(
             shape: shape,
             elements: [1, 2, 3, 4, 5, 6]
@@ -122,10 +122,9 @@ extension `Tensor.Value Tests`.`Tensor Value Tests`.Unit {
         var dims = InlineArray<2, Cardinal>(repeating: .zero)
         dims[0] = Cardinal(3)
         dims[1] = Cardinal(2)
-        let shape = Tensor.Shape<2>(dims)
+        let shape = try Tensor.Shape<2>(dims)
         let columnMajor = Tensor.Value<Int, 2, Tensor.Layout.Strided>(
-            shape: shape,
-            strides: Tensor.Strides<2>(columnMajor: shape),
+            columnMajor: shape,
             storage: storage
         )
 
@@ -148,11 +147,11 @@ extension `Tensor.Value Tests`.`Tensor Value Tests`.Unit {
 }
 
 private enum Height: Tensor.Axis.`Protocol` {
-    static var size: Int { 2 }
+    static var size: Cardinal { 2 }
 }
 
 private enum Width: Tensor.Axis.`Protocol` {
-    static var size: Int { 3 }
+    static var size: Cardinal { 3 }
 }
 
 private func storage(of count: Int) -> Buffer<Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Linear {
@@ -167,10 +166,9 @@ extension `Tensor.Value Tests`.`Tensor Value Tests`.Unit {
         var dims = InlineArray<2, Cardinal>(repeating: .zero)
         dims[0] = Cardinal(3)
         dims[1] = Cardinal(2)
-        let shape = Tensor.Shape<2>(dims)
+        let shape = try Tensor.Shape<2>(dims)
         let value = Tensor.Value<Int, 2, Tensor.Layout.Strided>(
-            shape: shape,
-            strides: Tensor.Strides<2>(columnMajor: shape),
+            columnMajor: shape,
             storage: storage(of: 6)
         )
 

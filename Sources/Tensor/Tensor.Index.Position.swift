@@ -19,47 +19,31 @@ extension Tensor.Index {
 extension Tensor.Index.Position {
 
     @inlinable
-    public func linearize(strides: Tensor.Strides<Rank>) -> Difference {
+    public func linearize(strides: Tensor.Strides<Rank>) throws(Difference.Error) -> Difference {
         var total = Difference.zero
-        for k in 0..<Rank {
-            let stride = strides.values[k]
-            let position = UInt(bitPattern: Int(bitPattern: positions[k]))
-            let extent = UInt(bitPattern: Int(bitPattern: stride.magnitude.value))
-            let (magnitude, overflow) = position.multipliedReportingOverflow(by: extent)
-            precondition(!overflow, "Tensor linear offset overflow")
-            let component =
+        for axis in positions.indices {
+            let stride = strides.values[axis]
+            let position = UInt(bitPattern: Int(bitPattern: positions[axis]))
+            let (magnitude, overflow) = position.multipliedReportingOverflow(
+                by: UInt(bitPattern: Int(bitPattern: stride.magnitude.value))
+            )
+            guard !overflow else { throw .overflow }
+            try total +=
                 stride.polarity == .negative
                 ? Difference.negative(Difference.Magnitude(Cardinal(magnitude)))
                 : Difference.positive(Difference.Magnitude(Cardinal(magnitude)))
-            do throws(Difference.Error) {
-                try total += component
-            } catch {
-                preconditionFailure("Tensor linear offset overflow")
-            }
         }
         return total
     }
 
     @inlinable
     public func validate(against shape: Tensor.Shape<Rank>) throws(Tensor.Index.Error) {
-
-        for k in 0..<Rank {
-            let position = positions[k]
-            let bound = shape.dims[k]
-            if position >= bound {
-
-                let axisCardinal: Cardinal
-                do throws(Cardinal.Error) {
-                    axisCardinal = try Cardinal(k)
-                } catch {
-                    preconditionFailure("k ranges over 0..<Rank, always non-negative: \(error)")
-                }
-                throw .outOfBounds(
-                    axis: axisCardinal,
-                    position: position,
-                    bound: bound
-                )
-            }
+        for axis in positions.indices where positions[axis] >= shape.dims[axis] {
+            throw .outOfBounds(
+                axis: Cardinal(UInt(bitPattern: axis)),
+                position: positions[axis],
+                bound: shape.dims[axis]
+            )
         }
     }
 }

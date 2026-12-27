@@ -24,15 +24,10 @@ extension Tensor {
                 >.Linear
         ) {
             var rank = 0
-            for _ in repeat (each Axis).size {
-                rank += 1
-            }
+            repeat (each Axis).count(into: &rank)
             var dims: [Cardinal] = []
             dims.reserveCapacity(rank)
-            for axisSize in repeat (each Axis).size {
-                precondition(axisSize >= 0)
-                dims.append(Cardinal(UInt(axisSize)))
-            }
+            repeat dims.append((each Axis).size)
             self._dims = dims
             self._storage = storage
         }

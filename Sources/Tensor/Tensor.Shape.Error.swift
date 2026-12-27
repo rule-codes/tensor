@@ -6,6 +6,8 @@ extension Tensor.Shape {
 
         case elementCountMismatch(expected: Cardinal, actual: Cardinal)
 
+        case elementCountOverflow
+
         case unexpectedScalarShape
 
         case zeroDimensionForbidden(axis: Cardinal)
