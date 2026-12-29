@@ -80,7 +80,7 @@ extension Tensor.Value where Element: ~Copyable {
         for shape: Tensor.Shape<Rank>
     ) -> Buffer<Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Element>>.Linear {
         Buffer<Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Element>>.Linear(
-            minimumCapacity: Tagged<Element, Cardinal>(_unchecked: shape.count)
+            minimumCapacity: .init(clamping: Tagged<Element, Cardinal>(_unchecked: shape.count))
         )
     }
 

@@ -114,7 +114,7 @@ extension `Tensor.Value Tests`.`Tensor Value Tests`.Unit {
         var storage = Buffer<
             Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>
         >.Linear(
-            minimumCapacity: Tagged<Int, Cardinal>(_unchecked: Cardinal(6))
+            minimumCapacity: .init(clamping: Tagged<Int, Cardinal>(_unchecked: Cardinal(6)))
         )
         for element in [1, 2, 3, 4, 5, 6] {
             storage.append(element)
@@ -156,7 +156,7 @@ private enum Width: Tensor.Axis.`Protocol` {
 
 private func storage(of count: Int) -> Buffer<Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Linear {
     Buffer<Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Linear(
-        minimumCapacity: Tagged<Int, Cardinal>(_unchecked: Cardinal(UInt(count)))
+        minimumCapacity: .init(clamping: Tagged<Int, Cardinal>(_unchecked: Cardinal(UInt(count))))
     )
 }
 

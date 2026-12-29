@@ -156,7 +156,7 @@
             Self.record("Tensor.Dynamic.`Value`.init(shape:storage:)", expected: 1) {
                 let value = Tensor.Dynamic.Value<Double>(
                     shape: Tensor.Dynamic.Shape([]),
-                    storage: Buffer<Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Double>>.Linear(minimumCapacity: Tagged<Double, Cardinal>(_unchecked: 1))
+                    storage: Buffer<Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Double>>.Linear(minimumCapacity: .init(clamping: Tagged<Double, Cardinal>(_unchecked: 1)))
                 )
                 _ = consume value
             }
@@ -166,7 +166,7 @@
         func `Tensor.Named.init(storage:) makes two allocations`() {
             Self.record("Tensor.Named.init(storage:)", expected: 2) {
                 let value = Tensor.Named<Double, Width, Width>(
-                    storage: Buffer<Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Double>>.Linear(minimumCapacity: Tagged<Double, Cardinal>(_unchecked: 4))
+                    storage: Buffer<Storage::Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Double>>.Linear(minimumCapacity: .init(clamping: Tagged<Double, Cardinal>(_unchecked: 4)))
                 )
                 _ = consume value
             }
