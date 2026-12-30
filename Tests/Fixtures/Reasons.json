@@ -1,331 +1,233 @@
 [
   {
-    "place": "Sources/Tensor/Tensor.Broadcast.swift align index",
-    "digest": "b3b80119292fffd8-86e199e9c6532f28",
-    "claim": "safe",
-    "reason": "`axis` runs over the indices of `dims`, and `lhs.dims` is an InlineArray of the same `Rank`, so it has the same indices.",
-    "writer": 9907
-  },
-  {
-    "place": "Sources/Tensor/Tensor.Broadcast.swift align index",
-    "digest": "38a6b1fa67d8a9b3-86e199e9c6532f28",
-    "claim": "safe",
-    "reason": "`axis` runs over the indices of `dims`, and `rhs.dims` is an InlineArray of the same `Rank`, so it has the same indices.",
-    "writer": 9907
-  },
-  {
     "place": "Sources/Tensor/Tensor.Broadcast.swift position arithmetic",
-    "digest": "c9457086c58740bb-6bf9274567368d36",
+    "digest": "ac89196735950dd8",
     "claim": "safe",
     "reason": "The guard on the first line leaves only a shape whose count is above 0. `count` is the product of the extents, which Shape.init keeps within Int, so no extent is 0 there.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Broadcast.swift position index",
-    "digest": "ad5b91abcad77684-96360ff576b07f58",
+    "digest": "e97c6fe70ba5759b-2c03a54cc9cfdde4",
     "claim": "safe",
     "reason": "`axis` runs over the indices of `positions`, and `shape.dims` is an InlineArray of the same `Rank`, so it has the same indices.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Broadcast.swift position index",
-    "digest": "470456cc545a4896-96360ff576b07f58",
+    "digest": "bcea746e597de720-2c03a54cc9cfdde4",
     "claim": "safe",
     "reason": "`axis` runs over `positions.indices.reversed()`, the indices of this same array.",
-    "writer": 9907
-  },
-  {
-    "place": "Sources/Tensor/Tensor.Broadcast.swift strides index",
-    "digest": "c9f9062ffaeccbf0-4855ef72caa09136",
-    "claim": "safe",
-    "reason": "`axis` runs over the indices of `shape.dims`, and `aligned.dims` is an InlineArray of the same `Rank`, so it has the same indices.",
-    "writer": 9907
-  },
-  {
-    "place": "Sources/Tensor/Tensor.Broadcast.swift strides index",
-    "digest": "920d0b4d0298a29a-4855ef72caa09136",
-    "claim": "safe",
-    "reason": "`axis` runs over the indices of `shape.dims`, and `strides.values` is an InlineArray of the same `Rank`, so it has the same indices.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Factorization.Scale.swift init index",
-    "digest": "a6a71d937d5e8de0-2951cc72e17bc6d0",
+    "digest": "a6a71d937d5e8de0-402d7d22ee134d61",
     "claim": "safe",
     "reason": "The first loop appends one exponent for each row of `matrix.indices` or returns nil, and `row` runs over the same indices in the second loop.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Factorization.Scale.swift size index",
-    "digest": "c51cfd31019b9a36-4f45e21e83a72b93",
+    "digest": "c51cfd31019b9a36-aa7508a13ce59a3e",
     "claim": "safe",
     "reason": "Scale.init(_:) leaves `2 * order` exponents, one for each row and then one for each column. Factorization.init, the only caller, hands over a row from `triangles.indices` or `indices(after:)`, which end at `order`.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Factorization.Scale.swift size index",
-    "digest": "a657ca6897a450ac-4f45e21e83a72b93",
+    "digest": "a657ca6897a450ac-aa7508a13ce59a3e",
     "claim": "safe",
     "reason": "Scale.init(_:) leaves `2 * order` exponents, one for each row and then one for each column. Factorization.init, the only caller, hands over a column from `triangles.indices`, which ends at `order`, so the sum is below `2 * order`.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Factorization.Triangles.swift indices range",
-    "digest": "50b04622aa822f6b-5b038d2fb8f4a3e6",
+    "digest": "50b04622aa822f6b-b609cd7fd6c68acf",
     "claim": "safe",
     "reason": "Factorization.init makes the only value, with an extent of a Shape as `order`, and Shape.init throws for an extent above Int.max. So `order` is not negative.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Factorization.Triangles.swift indices range",
-    "digest": "884b86e5789715d6-d7b542895c53ed6e",
+    "digest": "884b86e5789715d6-8ff2746725011b25",
     "claim": "safe",
     "reason": "Every caller, Factorization.init, solution and eliminate, hands over an index of `indices`, which ends below `order`, so `index + 1` is at most `order`.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Factorization.Triangles.swift subscript index",
-    "digest": "d0f65a0dad1a65d7-dfaeb91350163a2a",
+    "digest": "d0f65a0dad1a65d7-012de15686bb4a13",
     "claim": "safe",
     "reason": "Every caller hands over a row and a column of `indices` or `indices(after:)`, both below `order`. Factorization.init fills `elements` by a Walk over a square shape, so it holds `order * order` elements, and `offset` gives `row * order + column`, which is below that.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Factorization.Triangles.swift exchange index",
-    "digest": "5fa6fbe54e7b7126-0ec33d0837a37585",
+    "digest": "5fa6fbe54e7b7126-d59643eb1a917f8e",
     "claim": "safe",
     "reason": "`column` runs over `indices`, and Factorization.init, the only caller, hands over two rows of `indices`. Both offsets are below `order * order`, the number of elements that Factorization.init fills in.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Factorization.Triangles.swift replace index",
-    "digest": "fe1a740e236de9a4-a7277e3ac5420662",
+    "digest": "fe1a740e236de9a4-0835aed44c558ce9",
     "claim": "safe",
     "reason": "`eliminate` is the only caller. Its row and columns come from `indices` and `indices(after:)`, all below `order`, so `offset` is below `order * order`, the number of elements that Factorization.init fills in.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Factorization.swift init index",
-    "digest": "b7bb6b22b556006e-f741833528cd1f32",
+    "digest": "a82e361fec10ff09-8a07466634042783",
     "claim": "safe",
     "reason": "`rows` is an array of `triangles.indices`, `column` runs over those indices, and `pivot` is `column` or a row of `triangles.indices(after: column)`: both are indices of `rows`.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Factorization.swift init index",
-    "digest": "8dd7122fbce5aa99-f741833528cd1f32",
+    "digest": "f00e9441f9bad407-8a07466634042783",
     "claim": "safe",
     "reason": "Scale.init(_:) puts the exponents of the rows first, one for each of `triangles.indices`. `column` runs over those indices, and `pivot` is `column` or a row of `triangles.indices(after: column)`.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Factorization.swift solution call",
-    "digest": "5447baee2ec090e3-c647d854632ed62f",
+    "digest": "c6dfc62bbf53a54a-94197b59560b0fcb",
     "claim": "safe",
     "reason": "The first loop appends one row of `columns` for each of `rows`, so `solution` holds `order * width` elements. `row` is one of `triangles.indices`, below `order`, and `index` one of `columns`, which starts at 0 and ends at the width.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Factorization.swift subtract call",
-    "digest": "95c08bb21b3df32e-9c9f45a9de44c877",
+    "digest": "2e9e24221d1492d4-f53b7f282e6fbf6c",
     "claim": "safe",
     "reason": "`solution` is the only caller: it has filled `order * width` elements and hands over a target row of `triangles.indices`, below `order`. `index` is one of `columns`, which starts at 0 and ends at the width.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Factorization.swift subtract call",
-    "digest": "0a2d22a6b4f9e592-9c9f45a9de44c877",
+    "digest": "7e2a5c02544b586e-f53b7f282e6fbf6c",
     "claim": "safe",
     "reason": "`solution` is the only caller: it has filled `order * width` elements and hands over a source row below `row` or of `indices(after: row)`, both below `order`. `index` is one of `columns`, which starts at 0 and ends at the width.",
-    "writer": 9907
-  },
-  {
-    "place": "Sources/Tensor/Tensor.Index.Position.swift linearize index",
-    "digest": "60db61b29cd461f8-182b18cf64bec615",
-    "claim": "safe",
-    "reason": "`axis` runs over the indices of `positions`, and `strides.values` is an InlineArray of the same `Rank`, so it has the same indices.",
-    "writer": 9907
-  },
-  {
-    "place": "Sources/Tensor/Tensor.Index.Position.swift validate index",
-    "digest": "b2a23ffd45beca4c-30dc0c56f3b9e686",
-    "claim": "safe",
-    "reason": "`axis` runs over the indices of `positions`, and `shape.dims` is an InlineArray of the same `Rank`, so it has the same indices.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Shape.Walk.swift next index",
-    "digest": "e0623aad42a846b3-5e1a6575d2ada1fa",
+    "digest": "4aa18ae67165e5a6-b8799f0c7814c48a",
     "claim": "safe",
     "reason": "`axis` runs over `position.indices.reversed()`, the indices of this same array.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Shape.Walk.swift next index",
-    "digest": "43b03f91c25b7e3e-5e1a6575d2ada1fa",
+    "digest": "6a36427741a9a659-b8799f0c7814c48a",
     "claim": "safe",
     "reason": "`axis` runs over `position.indices`, and `shape.dims` is an InlineArray of the same `Rank` as `position`, by the stored properties of Walk and Shape.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Shape.Walk.swift next index",
-    "digest": "a9c7e1d3d5588e8e-5e1a6575d2ada1fa",
+    "digest": "10a1f825306367e2-b8799f0c7814c48a",
     "claim": "safe",
     "reason": "`axis` runs over `position.indices`, and `steps` is an InlineArray of the same `Rank` as `position`, by the stored properties of Walk and Shape. Here the axis moves on by one step.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Shape.Walk.swift next index",
-    "digest": "b04b038947c70416-5e1a6575d2ada1fa",
+    "digest": "82e4432848cdde2e-b8799f0c7814c48a",
     "claim": "safe",
     "reason": "`axis` runs over `position.indices`, and `steps` is an InlineArray of the same `Rank` as `position`, by the stored properties of Walk and Shape. Here the axis starts again.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Shape.swift range range",
-    "digest": "bf139d5c943380b2-a141e9443864c98d",
+    "digest": "23ba6f4da2e1a5bc-be1b7ea589a771cd",
     "claim": "safe",
     "reason": "`dims` is a constant that Shape.init(_:) writes after it threw for each extent above Int.max. The two other initializers copy extents of a Shape or the order of a Factorization, a count of rows. So the bit pattern is never a negative Int.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Shape.swift range index",
-    "digest": "2a66cc6cfa9177ca-a141e9443864c98d",
+    "digest": "6b1dc94822574cd1-be1b7ea589a771cd",
     "claim": "safe",
     "reason": "The callers hand over constants below their rank: 0 and 1 where `Rank == 2`, and 0, 1 and 2 where `Rank == 3`.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Strides.swift init index",
-    "digest": "b27258cfe0a46f05-c3bb865527217571",
+    "digest": "610a269d95482df5-878d0925561bc3c1",
     "claim": "safe",
     "reason": "The callers hand over `shape.dims.indices`, forward or reversed, and `values` is an InlineArray of the same `Rank` as `shape.dims`.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Strides.swift init index",
-    "digest": "b2c648b96ca77621-c3bb865527217571",
+    "digest": "1185e07bf3b52bdc-878d0925561bc3c1",
     "claim": "safe",
     "reason": "The callers, init(rowMajor:) and init(columnMajor:), hand over the indices of this same `shape.dims`, forward or reversed.",
-    "writer": 9907
-  },
-  {
-    "place": "Sources/Tensor/Tensor.Strides.swift steps index",
-    "digest": "2a98e67938908201-a48c3c36a55aa27a",
-    "claim": "safe",
-    "reason": "`axis` runs over the indices of `steps`, and `values` is an InlineArray of the same `Rank`, so it has the same indices.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Value where Element is Copyable & AdditiveArithmetic, Layout == Tensor.Layout.Row.swift adding arithmetic",
-    "digest": "f22c726f4fb4f3ce-ede3875b7279f428",
+    "digest": "0bd036818ab27e09-391b12afb9a8445c",
     "claim": "precondition",
     "reason": "The sum is the one AdditiveArithmetic asks of the element, and that protocol lets it neither fail nor return nothing. It stops where a sum of two elements does not fit an integer element; for floating-point elements it never stops. Tensor.Limit Tests hold the largest result that fits and the first that stops.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Value where Element is Copyable & AdditiveArithmetic, Layout == Tensor.Layout.Row.swift subtracting arithmetic",
-    "digest": "4c18737b9f3e2eca-cb14e88aede069a5",
+    "digest": "30fcc81996e8f4d0-2826ee73eb73b3e1",
     "claim": "precondition",
     "reason": "The difference is the one AdditiveArithmetic asks of the element, and that protocol lets it neither fail nor return nothing. It stops where a difference of two elements does not fit an integer element; for floating-point elements it never stops. Tensor.Limit Tests hold the largest result that fits and the first that stops.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Value where Element is Copyable & AdditiveArithmetic, Layout == Tensor.Layout.Row.swift sum arithmetic",
-    "digest": "83f2a698c52d7b5b-6bc297265076e98a",
+    "digest": "95a37ab130a585a9-43f746109efa9f68",
     "claim": "precondition",
     "reason": "The sum is the one AdditiveArithmetic asks of the element, and that protocol lets it neither fail nor return nothing. It stops where the total so far does not fit an integer element; for floating-point elements it never stops. Tensor.Limit Tests hold the largest result that fits and the first that stops.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Value where Element is Copyable & Swift.Numeric, Layout == Tensor.Layout.Row.swift init arithmetic",
-    "digest": "ff8e7eb99dd97f48-fc2d4f0323fccdff",
+    "digest": "818f36c909c4206d-051f1192524485fc",
     "claim": "precondition",
     "reason": "The sum is the one AdditiveArithmetic asks of the element, and that protocol lets it neither fail nor return nothing. It stops where an entry of the matrix product does not fit an integer element; for floating-point elements it never stops. Tensor.Limit Tests hold the largest result that fits and the first that stops.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Value where Element is Copyable & Swift.Numeric, Layout == Tensor.Layout.Row.swift init arithmetic",
-    "digest": "64bfd128a0f5b284-fc2d4f0323fccdff",
+    "digest": "12a87587c4dc2fad-051f1192524485fc",
     "claim": "precondition",
     "reason": "The product is the one Numeric asks of the element, and that protocol lets it neither fail nor return nothing. It stops where a term of the matrix product does not fit an integer element; for floating-point elements it never stops. Tensor.Limit Tests hold the largest result that fits and the first that stops.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Value where Element is Copyable & Swift.Numeric, Layout == Tensor.Layout.Row.swift multiplying arithmetic",
-    "digest": "0d690c80846a34c5-a0310c803c84d337",
+    "digest": "b28a5226a7acae5e-23c3a4c11688435b",
     "claim": "precondition",
     "reason": "The product is the one Numeric asks of the element, and that protocol lets it neither fail nor return nothing. It stops where a product of two elements does not fit an integer element; for floating-point elements it never stops. Tensor.Limit Tests hold the largest result that fits and the first that stops.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Value where Element is Copyable & Swift.Numeric, Layout == Tensor.Layout.Row.swift scaled arithmetic",
-    "digest": "a33696917deeb0f9-1f441878105f7f44",
+    "digest": "b34027a232eb48c6-8892066833585315",
     "claim": "precondition",
     "reason": "The product is the one Numeric asks of the element, and that protocol lets it neither fail nor return nothing. It stops where a scaled element does not fit an integer element; for floating-point elements it never stops. Tensor.Limit Tests hold the largest result that fits and the first that stops.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Value where Element is Copyable & Swift.Numeric, Layout == Tensor.Layout.Row.swift product arithmetic",
-    "digest": "ea2d3486e6f7d081-6bc297265076e98a",
+    "digest": "d60fe7281b386795-43f746109efa9f68",
     "claim": "precondition",
     "reason": "The product is the one Numeric asks of the element, and that protocol lets it neither fail nor return nothing. It stops where the product so far does not fit an integer element; for floating-point elements it never stops. Tensor.Limit Tests hold the largest result that fits and the first that stops.",
-    "writer": 9907
+    "writer": 11703
   },
   {
     "place": "Sources/Tensor/Tensor.Value where Element is Copyable.swift element call",
-    "digest": "d0a554bd73f67ed7-213dcd049c1c4af1",
+    "digest": "0028927ce8a94523-7ddcf483dc511f23",
     "claim": "safe",
     "reason": "Every caller hands over the offset of a position inside `_shape`: element(at:) validates it first, a Walk and the ranges of range(along:) end at the extents. The strides are those of init(rowMajor:) or init(columnMajor:), 0 where a broadcast repeats, so the offset is below `_shape.count`, the number of elements appended.",
-    "writer": 9907
-  },
-  {
-    "place": "Sources/Tensor/Tensor.Value where Element is Copyable.swift element index",
-    "digest": "9c9bad0cd036255a-3ff9a0f8248c0659",
-    "claim": "safe",
-    "reason": "`axis` runs over the indices of `steps`, and `position.positions` is an InlineArray of the same `Rank`, so it has the same indices.",
-    "writer": 9907
-  },
-  {
-    "place": "Sources/Tensor/Tensor.Value.swift storage call",
-    "digest": "c2e575e15beae884-8e7d4e01e04f3d8f",
-    "claim": "safe",
-    "reason": "It stops only where the elements take more bytes than an Int counts. Broadcast.shape(_:of:) throws for such a result of a broadcast or a matrix product. Every other caller hands over the count of a tensor or an array that is already in memory, or 0 elements.",
-    "writer": 9907
-  },
-  {
-    "place": "Sources/Tensor/Tensor.Value.swift append call",
-    "digest": "189597d70412dcb2-6ff01441be8b2ee1",
-    "claim": "safe",
-    "reason": "Every caller makes `storage` by storage(for:), which asks for `shape.count` slots, and appends once for each element of that shape: a Walk ends after `count` steps, init(shape:elements:) compares the counts first, and the loops of the products and of solution run over the extents of the shape. So the storage never has to grow.",
-    "writer": 9907
-  },
-  {
-    "place": "Sources/Tensor/Tensor.Value.swift forEach call",
-    "digest": "a8c80155b902d732-694d78859ac6c3b2",
-    "claim": "safe",
-    "reason": "No position is handed over: the call visits the elements that `_storage` counts itself. `_storage` is a constant that init(shape:strides:storage:) writes, so nothing removes an element while the loop runs.",
-    "writer": 9907
-  },
-  {
-    "place": "Sources/Tensor/Tensor.Value where Element is Copyable & Swift.Numeric, Layout == Tensor.Layout.Row, Rank == 2.swift multiplied call",
-    "digest": "0b7880ff9d2e2728-9437b26ca7798256",
-    "claim": "precondition",
-    "reason": "A matrix product adds products with the operators that AdditiveArithmetic and Numeric ask of the element, and those protocols let them neither fail nor return nothing. It stops where a term or an entry does not fit an integer element; for floating-point elements it never stops. Tensor.Limit Tests hold the largest result that fits and the first that stops.",
-    "writer": 9907
-  },
-  {
-    "place": "Sources/Tensor/Tensor.Value where Element is Copyable & Swift.Numeric, Layout == Tensor.Layout.Row, Rank == 2.swift multiplied call",
-    "digest": "635c5ae23d142a50-0f2d8bc94cfc299c",
-    "claim": "precondition",
-    "reason": "A product of a matrix and a vector adds products with the operators that AdditiveArithmetic and Numeric ask of the element, and those protocols let them neither fail nor return nothing. It stops where a term or an entry does not fit an integer element; for floating-point elements it never stops. Tensor.Limit Tests hold the largest result that fits and the first that stops.",
-    "writer": 9907
-  },
-  {
-    "place": "Sources/Tensor/Tensor.Value where Element is Copyable & Swift.Numeric, Layout == Tensor.Layout.Row, Rank == 3.swift multiplied call",
-    "digest": "5fc62b37eefb4609-7aad3fd3939a49c6",
-    "claim": "precondition",
-    "reason": "A batch of matrix products adds products with the operators that AdditiveArithmetic and Numeric ask of the element, and those protocols let them neither fail nor return nothing. It stops where a term or an entry does not fit an integer element; for floating-point elements it never stops. Tensor.Limit Tests hold the largest result that fits and the first that stops.",
-    "writer": 9907
+    "writer": 11703
   }
 ]
