@@ -2,7 +2,7 @@ public import Cardinal
 
 extension Tensor.Factorization {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case notSquare(rows: Cardinal, columns: Cardinal)
 
