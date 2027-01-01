@@ -1,5 +1,6 @@
 import Cardinal
 import Ordinal
+import Standard_Library_Extensions_Test_Support
 import Tensor
 import Testing
 
@@ -45,7 +46,7 @@ extension `Tensor.Limit Tests` {
         #expect(product.map { $0 == 0 ? 1 : 0 }.sum() == 6)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `an empty tensor with a very long axis is done at once`() throws {
         let long = Cardinal(UInt(Int.max))
 
@@ -73,21 +74,21 @@ extension `Tensor.Limit Tests` {
         #expect(try row(10, 1).multiplied(by: column(12, 7)).sum() == .max)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a sum of elements stops one past the largest integer`() async {
         await #expect(processExitsWith: .failure) { _ = try row(100).adding(row(28)) }
         await #expect(processExitsWith: .failure) { _ = try row(-100).subtracting(row(29)) }
         await #expect(processExitsWith: .failure) { _ = try row(100, 28).sum() }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a product of elements stops one past the largest integer`() async {
         await #expect(processExitsWith: .failure) { _ = try row(64).multiplying(elementWise: row(2)) }
         await #expect(processExitsWith: .failure) { _ = try row(64).scaled(by: 2) }
         await #expect(processExitsWith: .failure) { _ = try row(64, 2).product() }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a matrix product stops where a term or its sum does not fit`() async {
         await #expect(processExitsWith: .failure) { _ = try row(64).multiplied(by: column(2)) }
         await #expect(processExitsWith: .failure) { _ = try row(10, 1).multiplied(by: column(12, 8)) }
