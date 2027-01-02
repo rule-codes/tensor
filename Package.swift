@@ -14,7 +14,11 @@ let package = Package(
         .library(
             name: "Tensor",
             targets: ["Tensor"]
-        )
+        ),
+        .library(
+            name: "Tensor Test Support",
+            targets: ["Tensor Test Support"]
+        ),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/index", branch: "main"),
@@ -51,9 +55,18 @@ let package = Package(
                 .product(name: "Numeric", package: "numeric"),
             ]
         ),
+        .target(
+            name: "Tensor Test Support",
+            dependencies: [
+                .target(name: "Tensor"),
+                .product(name: "Cardinal", package: "cardinal"),
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "Tensor Tests",
             dependencies: [
+                .target(name: "Tensor Test Support"),
                 .target(name: "Tensor"),
                 .product(name: "Matrix", package: "matrix"),
                 .product(name: "Buffer Test Support", package: "buffer"),
