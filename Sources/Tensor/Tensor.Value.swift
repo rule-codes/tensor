@@ -97,3 +97,6 @@ extension Tensor.Value where Element: ~Copyable {
         _storage.forEach(body)
     }
 }
+
+extension Tensor.`Value`: Swift.Sendable
+where Element: ~Copyable & Swift.Sendable, Layout: Swift.Sendable {}
